@@ -4,3 +4,17 @@ html,body,#root{width:100%;min-width:320px;min-height:100%;margin:0!important;pa
 html,body{overflow-x:hidden}
 #root{min-height:100vh;min-height:100dvh}
 .private-gate{box-sizing:border-box;width:100%;min-height:100vh;min-height:100dvh}
+
+/* Keep the private-beta card and its actions inside narrow mobile viewports. */
+.private-gate,.pg-card,.pg-actions,.pg-actions a,.pg-status{box-sizing:border-box;min-width:0;max-width:100%}
+.pg-card{width:min(100%,650px);overflow-wrap:anywhere}
+.pg-actions{width:100%;align-items:stretch}
+.pg-actions a{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center;flex:0 1 auto}
+.pg-status{max-width:100%;white-space:normal;justify-content:center;line-height:1.5}
+@media(max-width:520px){
+ .private-gate{padding:18px 12px}
+ .pg-card{width:100%;padding:25px 18px}
+ .pg-actions{width:100%;flex-direction:column;align-items:stretch}
+ .pg-actions a{width:100%;flex:1 1 auto;padding:13px 12px}
+ .pg-card small{display:block;overflow-wrap:anywhere}
+}
