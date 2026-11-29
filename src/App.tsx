@@ -8,6 +8,7 @@ const BetaHubPage = lazy(() => import("./pages/BetaHubPage"));
 const BetaManagementPage = lazy(() => import("./pages/BetaManagementPage"));
 const BetaExitSurveyPage = lazy(() => import("./pages/BetaExitSurveyPage"));
 const SpacePages = lazy(() => import("./SpacePages"));
+const SitePrivateGate = lazy(() => import("./pages/SitePrivateGate"));
 
 const authPaths = new Set(["/login", "/signup", "/forgot-password", "/reset-password"]);
 
@@ -27,5 +28,8 @@ export default function App() {
         ? <AuthPage />
         : <SpacePages />;
 
-  return <Suspense fallback={<div className="app-loading" role="status">Opening your space…</div>}>{page}</Suspense>;
+  const publicDuringBeta = pathname === "/beta" || pathname === "/login" || pathname === "/forgot-password" || pathname === "/reset-password" || pathname === "/admin/beta" || pathname === "/admin/beta-testing";
+  const gatedPage = publicDuringBeta ? page : <SitePrivateGate>{page}</SitePrivateGate>;
+
+  return <Suspense fallback={<div className="app-loading" role="status">Opening your space…</div>}>{gatedPage}</Suspense>;
 }
