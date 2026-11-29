@@ -28,7 +28,7 @@ export default function App() {
         ? <AuthPage />
         : <SpacePages />;
 
-  const publicDuringBeta = pathname === "/beta" || pathname === "/login" || pathname === "/forgot-password" || pathname === "/reset-password" || pathname === "/admin/beta" || pathname === "/admin/beta-testing";
+  const publicDuringBeta = pathname === "/beta" || pathname === "/login" || pathname === "/signup" || pathname === "/forgot-password" || pathname === "/reset-password" || pathname === "/admin/beta" || pathname === "/admin/beta-testing";
   const gatedPage = publicDuringBeta ? page : <SitePrivateGate>{page}</SitePrivateGate>;
 
   return <Suspense fallback={<div className="app-loading" role="status">Opening your space…</div>}>{gatedPage}</Suspense>;
