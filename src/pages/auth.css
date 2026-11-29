@@ -28,3 +28,9 @@
 .auth-switch{text-align:center;margin-top:21px;color:#a8aac5;font-size:11px}
 .auth-foot{border-top:1px solid rgba(197,190,255,.1);margin-top:24px;padding-top:16px;text-align:center;color:#777d9f;font-size:9px}
 @media(max-width:480px){.auth-card{padding:25px 21px;border-radius:19px}.auth-card h1{font-size:25px}}
+
+/* Full-viewport background reset for standalone login and sign-in routes. */
+html,body,#root{width:100%;min-width:320px;min-height:100%;margin:0!important;padding:0!important;background:#080b22!important}
+html,body{overflow-x:hidden}
+#root{min-height:100vh;min-height:100dvh}
+.auth-page{box-sizing:border-box;width:100%;min-height:100vh;min-height:100dvh}
