@@ -31,12 +31,12 @@ export default function BetaHubPage() {
     if(!supabase||!user){setLoading(false);return;}
     setLoading(true);
     const [{data:access},{data:reports},{data:taskRows},{data:issueRows},{data:releaseRows},{data:completionRows}]=await Promise.all([
-      supabase.from("beta_Explorer_access").select("access_status,recognition_badge").eq("user_id",user.id).maybeSingle(),
-      supabase.from("beta_feedback").select("id,category,title,description,severity,status,admin_response,created_at").eq("Explorer_id",user.id).order("created_at",{ascending:false}).limit(50),
+      supabase.from("beta_tester_access").select("access_status,recognition_badge").eq("user_id",user.id).maybeSingle(),
+      supabase.from("beta_feedback").select("id,category,title,description,severity,status,admin_response,created_at").eq("tester_id",user.id).order("created_at",{ascending:false}).limit(50),
       supabase.from("beta_test_tasks").select("id,title,description,target_area,due_at").eq("is_published",true).order("created_at",{ascending:false}).limit(50),
       supabase.from("beta_known_issues").select("id,title,description,severity,status").order("created_at",{ascending:false}).limit(50),
       supabase.from("beta_release_notes").select("id,title,body,version_label,published_at").eq("is_published",true).order("published_at",{ascending:false}).limit(30),
-      supabase.from("beta_task_completions").select("task_id").eq("Explorer_id",user.id)
+      supabase.from("beta_task_completions").select("task_id").eq("tester_id",user.id)
     ]);
     setActive(access?.access_status==="active"); setFeedback((reports??[]) as Feedback[]);
     setTasks((taskRows??[]) as Task[]); setIssues((issueRows??[]) as Issue[]); setNotes((releaseRows??[]) as Note[]); setCompletedTasks((completionRows??[]).map((x:any)=>x.task_id));
@@ -47,7 +47,7 @@ export default function BetaHubPage() {
     e.preventDefault(); if(!supabase||!user)return;
     setBusy(true);setError("");setMessage("");
     const {error:err}=await supabase.from("beta_feedback").insert({
-      Explorer_id:user.id,category,title:title.trim(),description:description.trim(),severity,
+      tester_id:user.id,category,title:title.trim(),description:description.trim(),severity,
       page_url:pageUrl.trim(),steps_to_reproduce:steps.trim(),expected_result:expected.trim(),
       actual_result:actual.trim(),device,browser:browser.trim(),attachment_url:attachment.trim()
     });
@@ -56,7 +56,7 @@ export default function BetaHubPage() {
   }
   async function completeTask(task:Task){
     if(!supabase||!user)return;
-    const {error:err}=await supabase.from("beta_task_completions").upsert({task_id:task.id,Explorer_id:user.id,status:"completed",completed_at:new Date().toISOString()},{onConflict:"task_id,Explorer_id"});
+    const {error:err}=await supabase.from("beta_task_completions").upsert({task_id:task.id,tester_id:user.id,status:"completed",completed_at:new Date().toISOString()},{onConflict:"task_id,tester_id"});
     if(err)setError(err.message);else{setCompletedTasks(current=>current.includes(task.id)?current:[...current,task.id]);setMessage("Testing task marked as completed.");}
   }
   if(loading)return <main className="beta-hub"><p>Opening your Explorer Zone…</p></main>;
