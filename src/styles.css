@@ -1117,3 +1117,6 @@ img { display: block; }
   .hero-chips { gap: 6px; margin-top: 14px; }
   .hero-chips .chip { height: 30px; padding: 0 8px; font-size: 10px; }
 }
+
+/* Clear, reusable guidance beside every media-upload control. */
+.media-storage-note { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid rgba(167, 139, 250, .24); border-radius: 10px; background: rgba(124, 58, 237, .07); color: var(--text-muted, #b9b5cc); font-size: 12px; line-height: 1.55; }
