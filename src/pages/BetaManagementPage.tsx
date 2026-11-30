@@ -31,7 +31,8 @@ export default function BetaManagementPage(){
    supabase.from("beta_known_issues").select("id,title,description,severity,status").order("created_at",{ascending:false}).limit(100),
    supabase.from("beta_release_notes").select("id,title,body,version_label,is_published").order("created_at",{ascending:false}).limit(100),
    supabase.from("beta_exit_surveys").select("tester_id,overall_rating,ease_rating,would_recommend,what_worked,what_didnt_work,improvements,final_note,submitted_at").order("submitted_at",{ascending:false}).limit(200),
-   supabase.from("beta_task_completions").select("tester_id,task_id,status").eq("status","completed").limit(1000)
+   supabase.from("beta_task_completions").select("tester_id,task_id,status").eq("status","completed").limit(1000),
+   supabase.from("space_settings").select("setting_value").eq("setting_key","private_beta").maybeSingle()
   ]);
   if(f.error)setError(f.error.message);const feedbackRows=(f.data??[]) as Feedback[];setFeedback(feedbackRows);
   const {data:noteRows}=feedbackRows.length?await supabase.from("beta_feedback_admin_notes").select("feedback_id,internal_notes").in("feedback_id",feedbackRows.map(x=>x.id)):{data:[] as any[]};
