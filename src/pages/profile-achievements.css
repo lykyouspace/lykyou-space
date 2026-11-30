@@ -29,3 +29,7 @@
 .profile-achievement-subgroup article small{color:#a7a4bd;font-size:9px}
 
 .beta-early-crew-badge{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 9px;border:1px solid rgba(196,181,253,.38);border-radius:20px;background:linear-gradient(100deg,rgba(124,58,237,.18),rgba(125,211,252,.12));color:#d9c7ff;font-size:10px;font-weight:750;letter-spacing:.02em}
+
+.profile-earned-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.profile-earned-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(196,181,253,.28);background:rgba(124,58,237,.13);color:#ded4ff;font-size:11px;font-weight:750;line-height:1.35}
+.profile-earned-badge.founder{border-color:rgba(246,215,131,.48);background:linear-gradient(110deg,rgba(126,83,30,.28),rgba(92,64,145,.25));color:#ffe7a6;box-shadow:0 0 18px rgba(246,215,131,.09)}
