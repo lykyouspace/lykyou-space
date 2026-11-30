@@ -7,7 +7,7 @@ import "./site-private-gate.css";
 
 export default function SitePrivateGate({children}:{children:React.ReactNode}){
  const {user,loading,configured}=useAuth();const {isAdmin}=useStaffRole();
- const [allowed,setAllowed]=useState(false);const [checking,setChecking]=useState(true);const [betaEnabled,setBetaEnabled]=useState(true);
+ const [allowed,setAllowed]=useState(false);const [checking,setChecking]=useState(true);
  useEffect(()=>{
   let active=true;
   async function verify(){
@@ -15,7 +15,6 @@ export default function SitePrivateGate({children}:{children:React.ReactNode}){
    if(!configured||!supabase){if(active){setAllowed(false);setChecking(false);}return;}
    const {data:setting,error:settingError}=await supabase.from("space_settings").select("setting_value").eq("setting_key","private_beta").maybeSingle();
    const enabled=settingError?true:setting?.setting_value?.enabled!==false;
-   if(active)setBetaEnabled(enabled);
    if(!enabled||isAdmin){if(active){setAllowed(true);setChecking(false);}return;}
    if(!user){if(active){setAllowed(false);setChecking(false);}return;}
    const {data,error}=await supabase.from("beta_tester_access").select("access_status").eq("user_id",user.id).maybeSingle();
