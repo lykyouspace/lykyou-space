@@ -34,3 +34,5 @@ html,body,#root{width:100%;min-width:320px;min-height:100%;margin:0!important;pa
 html,body{overflow-x:hidden}
 #root{min-height:100vh;min-height:100dvh}
 .auth-page{box-sizing:border-box;width:100%;min-height:100vh;min-height:100dvh}
+
+.auth-beta-signup-note{margin:10px 0 14px;padding:10px 12px;border-left:2px solid #a78bfa;border-radius:0 8px 8px 0;background:rgba(167,139,250,.07);color:#bcb5d2;font-size:11px;line-height:1.55}
