@@ -33,3 +33,6 @@
 .profile-earned-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .profile-earned-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(196,181,253,.28);background:rgba(124,58,237,.13);color:#ded4ff;font-size:11px;font-weight:750;line-height:1.35}
 .profile-earned-badge.founder{border-color:rgba(246,215,131,.48);background:linear-gradient(110deg,rgba(126,83,30,.28),rgba(92,64,145,.25));color:#ffe7a6;box-shadow:0 0 18px rgba(246,215,131,.09)}
+
+
+.profile-guestbook-storage-note{margin:2px 0 0;color:#89869f;font-size:9px;line-height:1.35;font-weight:400;opacity:.82}
