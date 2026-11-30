@@ -25,6 +25,25 @@ export default function BetaAdminPage(){
   if(error)setError(error.message);else{setMessage("Application updated.");await load()}
   setBusy("");
  }
+ async function copyExplorerInvitation(row:Application){
+  const body = `Hello, LYKYOU Space Explorers! 🌌💜
+
+Congratulations! You've been selected to join the very first group of LYKYOU Space Explorers.
+
+Create your LYKYOU Space account using the same email address you used in your application:
+https://lykyou-space.pages.dev/signup
+
+Once your account is created and your email is confirmed (if requested), our team will activate your Explorer access and send you a confirmation.
+
+Welcome aboard, Founding Explorer! 🚀
+
+LYKN India Fanclub
+Creators of LYKYOU Space
+
+Your people. Your space. Your LYKN universe.`;
+  try { await navigator.clipboard.writeText(body); setMessage("Explorer invitation copied. Send it to "+row.email+"."); }
+  catch { setError("Clipboard access is unavailable on this browser. Use the registration link: https://lykyou-space.pages.dev/signup"); }
+ }
  async function grantAccess(row:Application){
   if(!supabase)return;setBusy(row.id);setError("");setMessage("");
   const {error}=await supabase.rpc("grant_beta_tester_access",{p_application_id:row.id});
@@ -35,11 +54,11 @@ export default function BetaAdminPage(){
  if(!user||!isAdmin)return <main className="beta-admin"><ShieldCheck/><h1>Admin access required</h1><p>Beta applications are private and visible only to admins.</p><Link to="/admin">Back to Admin HQ</Link></main>;
  const visible=rows.filter(r=>filter==="all"||r.status===filter);
  return <main className="beta-admin"><Link to="/admin" className="beta-admin-back"><ArrowLeft size={15}/> Admin HQ</Link>
- <header><div className="beta-admin-kicker">PRIVATE · ADMIN ONLY</div><h1>Beta applications</h1><p>Review applicants and select a limited group for closed beta access. Only admins can see applicant details.</p><button onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></header>
+ <header><div className="beta-admin-kicker">PRIVATE · ADMIN ONLY</div><h1>Explorer applications</h1><p>Review applicants and select a limited group of LYKYOU Space Explorers. Only admins can see applicant details.</p><button onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></header>
  {error&&<p className="beta-admin-error">{error}</p>}{message&&<p className="beta-admin-success">{message}</p>}
  <div className="beta-admin-stats"><strong>{rows.length}</strong><span>Total applications</span><strong>{rows.filter(r=>r.status==="selected").length}</strong><span>Selected</span><strong>{rows.filter(r=>r.status==="pending").length}</strong><span>Awaiting review</span></div>
  <nav className="beta-admin-filters">{["pending","selected","waitlisted","not_selected","withdrawn","all"].map(x=><button className={filter===x?"active":""} key={x} onClick={()=>setFilter(x)}>{x.replace("_"," ")}</button>)}</nav>
- {loading?<p>Loading applications…</p>:visible.length===0?<p className="beta-admin-empty">No applications in this view.</p>:<div className="beta-admin-list">{visible.map(row=><div className="beta-applicant-wrap" key={row.id}><ApplicationCard row={row} busy={busy===row.id} onSave={(status,notes)=>void update(row,status,notes)}/>{row.status==="selected"&&<button className="beta-grant-access" disabled={busy===row.id} onClick={()=>void grantAccess(row)}>{busy===row.id?"Granting…":"Grant account access"}</button>}</div>)}</div>}
+ {loading?<p>Loading applications…</p>:visible.length===0?<p className="beta-admin-empty">No applications in this view.</p>:<div className="beta-admin-list">{visible.map(row=><div className="beta-applicant-wrap" key={row.id}><ApplicationCard row={row} busy={busy===row.id} onSave={(status,notes)=>void update(row,status,notes)}/>{row.status==="selected"&&<><button className="beta-grant-access" onClick={()=>void copyExplorerInvitation(row)}>Copy Explorer invitation</button><button className="beta-grant-access" disabled={busy===row.id} onClick={()=>void grantAccess(row)}>{busy===row.id?"Granting…":"Grant account access"}</button>}</div>)}</div>}
  </main>
 }
 function ApplicationCard({row,busy,onSave}:{row:Application;busy:boolean;onSave:(status:string,notes:string)=>void}){
