@@ -118,6 +118,7 @@ export default function AuthPage() {
         <div className="auth-kicker">YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</div>
         <h1>{titles[mode]}</h1>
         <p className="auth-description">{descriptions[mode]}</p>
+        {mode === "signup" && <p className="auth-beta-signup-note">Private beta registration is by invitation only. Your application must be marked selected, and you must use the same email address you applied with.</p>}
 
         {!configured && (
           <div className="auth-config-note">
