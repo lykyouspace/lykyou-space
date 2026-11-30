@@ -20,10 +20,10 @@ export default function BetaManagementPage(){
  const [filter,setFilter]=useState("new");const [loading,setLoading]=useState(true);const [busy,setBusy]=useState("");const [error,setError]=useState("");const [message,setMessage]=useState("");
  const [taskTitle,setTaskTitle]=useState("");const [taskDescription,setTaskDescription]=useState("");const [taskArea,setTaskArea]=useState("General");
  const [issueTitle,setIssueTitle]=useState("");const [issueDescription,setIssueDescription]=useState("");const [issueSeverity,setIssueSeverity]=useState("medium");
- const [noteTitle,setNoteTitle]=useState("");const [noteBody,setNoteBody]=useState("");const [noteVersion,setNoteVersion]=useState("");
+ const [noteTitle,setNoteTitle]=useState("");const [noteBody,setNoteBody]=useState("");const [noteVersion,setNoteVersion]=useState("");const [privateBeta,setPrivateBeta]=useState(true);
  const load=useCallback(async()=>{
   if(!supabase||!user||!isAdmin){setLoading(false);return;}setLoading(true);setError("");
-  const [f,t,a,i,n,surv,comp]=await Promise.all([
+  const [f,t,a,i,n,surv,comp,setting]=await Promise.all([
    supabase.from("beta_feedback").select("*").order("created_at",{ascending:false}).limit(250),
    supabase.from("beta_tester_access").select("user_id,access_status,granted_at,recognition_badge").order("granted_at",{ascending:false}).limit(200),
    supabase.from("beta_test_tasks").select("id,title,description,target_area,is_published").order("created_at",{ascending:false}).limit(100),
@@ -39,9 +39,16 @@ export default function BetaManagementPage(){
   const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[] as any[]};
   const byId=new Map((profiles??[]).map((p:any)=>[p.id,p]));
   setTesters(access.map(x=>({...x,username:byId.get(x.user_id)?.username,display_name:byId.get(x.user_id)?.display_name})));
-  setTasks((a.data??[]) as Task[]);setIssues((i.data??[]) as Issue[]);setNotes((n.data??[]) as Note[]);setSurveys((surv.data??[]) as Survey[]);setCompletions((comp.data??[]) as Completion[]);setLoading(false);
+  setPrivateBeta(setting.data?.setting_value?.enabled!==false);setTasks((a.data??[]) as Task[]);setIssues((i.data??[]) as Issue[]);setNotes((n.data??[]) as Note[]);setSurveys((surv.data??[]) as Survey[]);setCompletions((comp.data??[]) as Completion[]);setLoading(false);
  },[user?.id,isAdmin]);
  useEffect(()=>{void load()},[load]);
+ async function openPublicSpace(){
+  if(!supabase||!window.confirm("Open LYKYOU Space to all registered members? This ends the private beta gate for the whole community. Existing accounts, Explorer badges, feedback and history will be preserved."))return;
+  setBusy("launch");setError("");setMessage("");
+  const {error:e}=await supabase.rpc("end_private_beta_and_open_space");
+  if(e)setError(e.message);else{setPrivateBeta(false);setMessage("LYKYOU Space is now open to all registered members. Explorer recognition and beta records are preserved.");await load();}
+  setBusy("");
+ }
  async function updateFeedback(row:Feedback,status:string,response:string,internal:string){
   if(!supabase||!user)return;setBusy(row.id);setError("");setMessage("");
   const {error:e}=await supabase.from("beta_feedback").update({status,admin_response:response,assigned_to:user.id}).eq("id",row.id);
@@ -78,13 +85,13 @@ export default function BetaManagementPage(){
  if(!configured||!user||!isAdmin)return <main className="beta-mgmt"><h1>Admin access required</h1><Link to="/admin">Return to Admin HQ</Link></main>;
  const visible=feedback.filter(x=>filter==="all"||x.status===filter);
  return <main className="beta-mgmt"><div className="bm-shell"><Link to="/admin" className="bm-back"><ArrowLeft size={15}/> Admin HQ</Link>
- <header className="bm-hero"><span>PRIVATE · ADMIN ONLY</span><h1>Beta programme HQ</h1><p>Manage tester access, review feedback, publish testing missions and keep testers informed.</p><button onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></header>
+ <header className="bm-hero"><span>PRIVATE · ADMIN ONLY</span><h1>Explorer HQ</h1><p>Welcome to LYKYOU Space Explorers management. Manage access, review feedback, publish missions and prepare the public launch.</p><button onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></header>\n <section className="bm-section"><h2>Private beta launch control</h2><p>{privateBeta?"The community is currently restricted to admins and approved Explorers. Registration and applications remain open.":"Private beta has ended. All registered members can now enter LYKYOU Space."}</p>{privateBeta&&<button className="bm-danger" disabled={busy==="launch"} onClick={()=>void openPublicSpace()}>{busy==="launch"?"Opening…":"End Private Beta & Open LYKYOU Space"}</button>}</section>
  {error&&<p className="bm-alert error">{error}</p>}{message&&<p className="bm-alert">{message}</p>}
- <div className="bm-stats"><article><b>{testers.filter(x=>x.access_status==="active").length}</b><span>Active testers</span></article><article><b>{feedback.filter(x=>x.status==="new").length}</b><span>New reports</span></article><article><b>{feedback.filter(x=>x.status==="fixed").length}</b><span>Fixed reports</span></article><article><b>{tasks.length}</b><span>Testing missions</span></article></div>
- <section className="bm-section"><h2><ShieldCheck/> Tester access & graduation</h2><p>Grant access from the Beta applications page after selecting an applicant. Ending beta access removes only beta-only permissions; their regular account, profile and community content stay intact.</p>
- {testers.length?testers.map(t=><article className="bm-row" key={t.user_id}><div><b>{t.display_name??"LYKYOU"} · @{t.username??"member"}</b><small>{t.access_status} · Joined beta {new Date(t.granted_at).toLocaleDateString()} · {completions.filter(x=>x.tester_id===t.user_id).length} missions completed · {t.recognition_badge?"Early crew badge retained":"No badge"}</small></div>{t.access_status==="active"&&<button className="bm-danger" disabled={busy===t.user_id} onClick={()=>void endAccess(t)}>{busy===t.user_id?"Working…":"End beta access"}</button>}</article>):<p className="bm-muted">No testers have been granted access yet.</p>}
+ <div className="bm-stats"><article><b>{testers.filter(x=>x.access_status==="active").length}</b><span>Active Explorers</span></article><article><b>{feedback.filter(x=>x.status==="new").length}</b><span>New reports</span></article><article><b>{feedback.filter(x=>x.status==="fixed").length}</b><span>Fixed reports</span></article><article><b>{tasks.length}</b><span>Testing missions</span></article></div>
+ <section className="bm-section"><h2><ShieldCheck/> Explorer access & recognition</h2><p>Grant Explorer access from the Applications page after selecting an applicant. Ending beta access removes only beta-only permissions; their regular account, profile and community content stay intact.</p>
+ {testers.length?testers.map(t=><article className="bm-row" key={t.user_id}><div><b>{t.display_name??"LYKYOU"} · @{t.username??"member"}</b><small>{t.access_status} · Joined beta {new Date(t.granted_at).toLocaleDateString()} · {completions.filter(x=>x.tester_id===t.user_id).length} missions completed · {t.recognition_badge?"Early crew badge retained":"No badge"}</small></div>{t.access_status==="active"&&<button className="bm-danger" disabled={busy===t.user_id} onClick={()=>void endAccess(t)}>{busy===t.user_id?"Working…":"End beta access"}</button>}</article>):<p className="bm-muted">No Explorers have been granted access yet.</p>}
  <Link className="bm-link" to="/admin/beta">Review beta applications →</Link></section>
- <section className="bm-section"><h2>Feedback inbox</h2><p>Reports are private to the submitting tester and authorised admins. Admin responses are visible to the tester; internal notes are not.</p>
+ <section className="bm-section"><h2>Feedback inbox</h2><p>Reports are private to the submitting Explorer and authorised admins. Admin responses are visible to the tester; internal notes are not.</p>
  <nav className="bm-filters">{["new","reviewing","planned","fixed","duplicate","wont_fix","all"].map(x=><button className={filter===x?"active":""} key={x} onClick={()=>setFilter(x)}>{x.replace("_"," ")}</button>)}</nav>
  {loading?<p>Loading…</p>:visible.length?visible.map(row=><FeedbackCard key={row.id} row={row} privateNote={privateNotes[row.id]??""} busy={busy===row.id} onSave={(s,r,n)=>void updateFeedback(row,s,r,n)}/>):<p className="bm-muted">No feedback in this view.</p>}</section>
  <section className="bm-section"><h2>Beta exit surveys</h2><p>Private end-of-beta reviews from testers. Use these to prioritise the public launch checklist.</p>{surveys.length?surveys.map(x=><article className="bm-feedback" key={x.tester_id}><div className="bm-feedback-head"><b>Tester · {x.tester_id.slice(0,8)}</b><small>{new Date(x.submitted_at).toLocaleDateString()}</small></div><p><b>Overall:</b> {x.overall_rating}/5 · <b>Ease:</b> {x.ease_rating}/5 · <b>Recommend:</b> {x.would_recommend?"Yes":"Not yet"}</p><p><b>Worked well:</b> {x.what_worked||"—"}</p><p><b>Needs work:</b> {x.what_didnt_work||"—"}</p><p><b>Improvements:</b> {x.improvements||"—"}</p><p><b>Final note:</b> {x.final_note||"—"}</p></article>):<p className="bm-muted">No exit surveys have been submitted yet.</p>}</section>
