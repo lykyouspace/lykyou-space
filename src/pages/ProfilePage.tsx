@@ -304,7 +304,7 @@ export default function ProfilePage() {
           <label className="button-outline profile-upload-button"><Camera size={14}/>{uploading === "avatar" ? "Uploading…" : "Change picture"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("avatar",e.target.files?.[0]);e.currentTarget.value="";}}/></label>
           <label className="button-outline profile-upload-button"><ImagePlus size={14}/>{uploading === "cover" ? "Uploading…" : "Change cover"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("cover",e.target.files?.[0]);e.currentTarget.value="";}}/></label>
         </div>
-        <p className="media-storage-note">LYKYOU Space has limited media storage. Please upload only necessary, compressed images (up to 3 MB). For videos, use YouTube links or embeds instead of uploading files. Whenever possible, share an external URL for other media too.</p>
+        
         {error && <div className="auth-message error" role="alert">{error}</div>}
         <p className="member-profile-bio">{form.bio || "This LYKYOU is just getting settled into their space."}</p>
         <div className="member-profile-facts">
@@ -328,6 +328,7 @@ export default function ProfilePage() {
           <div className="profile-guestbook-heading"><div><span className="eyebrow">MESSAGES FROM YOUR PEOPLE</span><h3 id="my-profile-guestbook-title">Profile comments <span>{profileComments.length}</span></h3><p>A little space for LYKYOUs to leave you a message.</p></div><MessageCircle size={24}/></div>
           <form className="profile-comment-compose" onSubmit={publishProfileComment}>
             <textarea value={commentText} onChange={(event) => setCommentText(event.target.value)} placeholder="Leave a message on your profile…" maxLength={1000} rows={3} required />
+            <p className="profile-guestbook-storage-note">Small reminder: media storage is limited. Please use YouTube links or external URLs for videos and large files.</p>
             <div><small>{commentText.length}/1000</small><button className="button-primary" type="submit" disabled={commentBusy || !commentText.trim()}><Send size={14}/>{commentBusy ? "Posting…" : "Post comment"}</button></div>
           </form>
           {commentError && <p className="auth-message error" role="alert">{commentError}</p>}
