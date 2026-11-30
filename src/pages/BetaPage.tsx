@@ -77,8 +77,8 @@ export default function BetaPage() {
       {sent ? <section className="beta-success" role="status">
         <CheckCircle2 size={38}/><div className="beta-kicker">APPLICATION RECEIVED</div>
         <h2>Your application is in!</h2>
-        <p>Thank you for applying to test LYKYOU Space. Our team will review applications and contact selected Explorers using the email address you provided. If selected, create your regular LYKYOU Space account with this same email address; an admin will then activate your private Explorer Zone.</p>
-        <p className="beta-small">Submitting an application does not guarantee selection. Please keep an eye on your inbox.</p><Link className="beta-submit" to="/signup">Create your LYKYOU Space account <ArrowRight size={16}/></Link>
+        <p>Thank you for applying to test LYKYOU Space. Our team will review your application first. Only selected applicants will be invited to create an account using the same email address they provided here.</p>
+        <p className="beta-small">Submitting an application does not guarantee selection. Please wait for an invitation before registering.</p>
         <Link className="beta-submit" to="/">Return to LYKYOU Space <ArrowRight size={16}/></Link>
       </section> : <section className="beta-form-card" id="beta-application">
         <div className="beta-form-heading"><div className="beta-kicker">BE PART OF THE FIRST CREW</div><h2>Apply to become an Explorer</h2><p>We're selecting a limited group of LYKYOUs for the closed beta. Fill in the details below so we can choose a mix of fans, devices and time zones.</p></div>
