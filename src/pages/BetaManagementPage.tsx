@@ -71,7 +71,7 @@ export default function BetaManagementPage(){
   const {data:member,error:lookupError}=await supabase.from("profiles").select("id,username").eq("username",username).maybeSingle();
   if(lookupError||!member){setError(lookupError?.message??"No member found with that username.");setBusy("");return;}
   const {error:awardError}=await supabase.rpc("admin_award_member_badge",{p_user_id:member.id,p_badge_id:awardBadge,p_note:awardNote.trim()});
-  if(awardError)setError(awardError.message);else{setMessage(awardBadge.replaceAll("_"," ")+" awarded to @"+member.username+".");setAwardUsername("");setAwardNote("");}
+  if(awardError)setError(awardError.message);else{setMessage(awardBadge.replace(/_/g," ")+" awarded to @"+member.username+".");setAwardUsername("");setAwardNote("");}
   setBusy("");
  }
  async function addTask(e:React.FormEvent){
