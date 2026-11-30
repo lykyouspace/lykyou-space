@@ -65,6 +65,15 @@ export default function BetaManagementPage(){
   setBusy(t.user_id);const {error:e}=await supabase.rpc("end_beta_tester_access",{p_user_id:t.user_id});
   if(e)setError(e.message);else{setMessage("Beta access ended. Their regular member account is preserved.");await load()}setBusy("");
  }
+ async function awardCommunityBadge(e:React.FormEvent){
+  e.preventDefault();if(!supabase)return;setBusy("badge");setError("");setMessage("");
+  const username=awardUsername.trim().replace(/^@/,"").toLowerCase();
+  const {data:member,error:lookupError}=await supabase.from("profiles").select("id,username").eq("username",username).maybeSingle();
+  if(lookupError||!member){setError(lookupError?.message??"No member found with that username.");setBusy("");return;}
+  const {error:awardError}=await supabase.rpc("admin_award_member_badge",{p_user_id:member.id,p_badge_id:awardBadge,p_note:awardNote.trim()});
+  if(awardError)setError(awardError.message);else{setMessage(awardBadge.replaceAll("_"," ")+" awarded to @"+member.username+".");setAwardUsername("");setAwardNote("");}
+  setBusy("");
+ }
  async function addTask(e:React.FormEvent){
   e.preventDefault();if(!supabase||!user)return;setBusy("task");setError("");
   const {error:e2}=await supabase.from("beta_test_tasks").insert({title:taskTitle.trim(),description:taskDescription.trim(),target_area:taskArea,is_published:true,created_by:user.id});
