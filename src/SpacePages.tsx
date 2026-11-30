@@ -1027,6 +1027,7 @@ function PublicMemberProfilePage({username}:{username:string}) {
   const {isStaff}=useStaffRole();
   const [profileComments,setProfileComments]=useState<any[]>([]);
   const [gameAchievements,setGameAchievements]=useState<any[]>([]);
+  const [memberBadges,setMemberBadges]=useState<any[]>([]);
   const [commentText,setCommentText]=useState("");
   const [replyTo,setReplyTo]=useState<string|null>(null);
   const [replyText,setReplyText]=useState("");
@@ -1061,6 +1062,15 @@ function PublicMemberProfilePage({username}:{username:string}) {
   useEffect(()=>{
     if(profile?.id)void loadProfileComments(profile.id);
   },[profile?.id]);
+  useEffect(()=>{
+    let active=true;
+    async function loadMemberBadges(){
+      if(!supabase||!profile?.id||profile.profile_visibility!=="public"){setMemberBadges([]);return;}
+      const {data}=await supabase.from("user_badges").select("badge_id,awarded_at,badge_catalog(name,description,icon,category)").eq("user_id",profile.id).order("awarded_at",{ascending:false});
+      if(active)setMemberBadges((data??[]).map((item:any)=>({id:item.badge_id,awarded_at:item.awarded_at,...(Array.isArray(item.badge_catalog)?item.badge_catalog[0]:item.badge_catalog)})));
+    }
+    void loadMemberBadges();return()=>{active=false;};
+  },[profile?.id,profile?.profile_visibility]);
   useEffect(()=>{
     let active=true;
     async function loadAchievements(){
@@ -1113,6 +1123,7 @@ function PublicMemberProfilePage({username}:{username:string}) {
     <div className="member-profile-main"><div className="member-profile-avatar">{profile.avatar_url?<img src={profile.avatar_url} alt={profile.display_name}/>:profile.display_name.slice(0,1).toUpperCase()}</div>
       <div className="member-profile-title"><div><h2>{profile.display_name}</h2><span>@{profile.username}</span></div><div className="member-profile-actions">{isSelf?<button className="button-primary" onClick={()=>navigate("/profile")}>Edit my profile</button>:user&&<button className="button-primary" onClick={()=>void addFriend()}>Add friend <Users size={14}/></button>}</div></div>
       {friendStatus&&<p className="auth-message success">{friendStatus}</p>}
+      {memberBadges.length>0&&<div className="profile-earned-badges public-profile-earned-badges" aria-label="Earned badges">{memberBadges.map((badge:any)=><span className={"profile-earned-badge "+(badge.id==="space_founder"?"founder":"")} key={badge.id} title={badge.description}>✦ {badge.name}</span>)}</div>}
       <p className="member-profile-bio">{profile.bio||"A LYKYOU in the galaxy."}</p>
       <div className="member-profile-facts"><div><small>MY BIAS</small><strong>{profile.bias?.length?profile.bias.join(" · "):"Not set yet"}</strong></div><div><small>BIAS WRECKER</small><strong>{profile.bias_wrecker?.length?profile.bias_wrecker.join(" · "):"Not set yet"}</strong></div><div><small>FAVOURITE SONG</small><strong>{profile.favourite_song||"Not added yet"}</strong></div><div><small>FAVOURITE ERA</small><strong>{profile.favourite_era||"Not added yet"}</strong></div></div>
       {profile.profile_visibility==="public"&&<section className="profile-achievement-history" aria-labelledby="public-achievement-title"><div className="profile-achievement-heading"><div><span className="eyebrow">GAMES · CHALLENGES · WEEKLY TOURNAMENTS</span><h3 id="public-achievement-title">Achievement history</h3><p>Public weekly game results shared by this LYKYOU.</p></div><Trophy size={24}/></div>{gameAchievements.length===0?<div className="profile-comment-empty">No public tournament results yet. Their Space achievements will appear here as they play.</div>:<div className="profile-achievement-list">{gameAchievements.map((item:any,index:number)=><article key={item.week_start+"-"+item.game_key+"-"+index}><span>✦</span><div><strong>{({quiz_arena:"LYKN Quiz Arena",word_games:"Word Games",emoji_decoder:"Emoji Decoder",this_or_that:"This or That"} as Record<string,string>)[item.game_key]||item.game_key}</strong><small>Week of {item.week_start} · {item.attempts} attempts</small></div><b>{item.best_score} pts</b></article>)}</div>}</section>}
