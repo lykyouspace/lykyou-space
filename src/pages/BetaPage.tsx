@@ -76,12 +76,12 @@ export default function BetaPage() {
 
       {sent ? <section className="beta-success" role="status">
         <CheckCircle2 size={38}/><div className="beta-kicker">APPLICATION RECEIVED</div>
-        <h2>You're on our beta list!</h2>
-        <p>Thank you for applying to test LYKYOU Space. Our team will review applications and contact selected testers using the email address you provided. If selected, create your regular LYKYOU Space account with this same email address; an admin will then activate your private Beta Testing Zone.</p>
-        <p className="beta-small">Submitting an application does not guarantee selection. Please keep an eye on your inbox.</p>
+        <h2>Your application is in!</h2>
+        <p>Thank you for applying to test LYKYOU Space. Our team will review applications and contact selected Explorers using the email address you provided. If selected, create your regular LYKYOU Space account with this same email address; an admin will then activate your private Explorer Zone.</p>
+        <p className="beta-small">Submitting an application does not guarantee selection. Please keep an eye on your inbox.</p><Link className="beta-submit" to="/signup">Create your LYKYOU Space account <ArrowRight size={16}/></Link>
         <Link className="beta-submit" to="/">Return to LYKYOU Space <ArrowRight size={16}/></Link>
       </section> : <section className="beta-form-card" id="beta-application">
-        <div className="beta-form-heading"><div className="beta-kicker">BE PART OF THE FIRST CREW</div><h2>Apply for beta access</h2><p>We're selecting a limited group of LYKYOUs for the closed beta. Fill in the details below so we can choose a mix of fans, devices and time zones.</p></div>
+        <div className="beta-form-heading"><div className="beta-kicker">BE PART OF THE FIRST CREW</div><h2>Apply to become an Explorer</h2><p>We're selecting a limited group of LYKYOUs for the closed beta. Fill in the details below so we can choose a mix of fans, devices and time zones.</p></div>
         {error && <div className="beta-error" role="alert">{error}</div>}
         <form onSubmit={submit}>
           <div className="beta-form-grid">
@@ -98,7 +98,7 @@ export default function BetaPage() {
           <fieldset><legend>Who's your bias? <small>Select all that apply</small></legend><div className="beta-choice-grid">{biasOptions.map((item)=><label key={item} className={form.bias.includes(item)?"chosen":""}><input type="checkbox" checked={form.bias.includes(item)} onChange={()=>toggle("bias",item)}/>{item}</label>)}</div></fieldset>
           <fieldset><legend>Which parts of LYKYOU Space interest you? <small>Select all that apply</small></legend><div className="beta-interest-grid">{interestOptions.map((item)=><label key={item} className={form.interests.includes(item)?"chosen":""}><input type="checkbox" checked={form.interests.includes(item)} onChange={()=>toggle("interests",item)}/>{item}</label>)}</div></fieldset>
 
-          <label className="beta-textarea-label">Why would you like to become a beta tester?<textarea required minLength={20} maxLength={1200} rows={5} value={form.reason} onChange={(e)=>update("reason",e.target.value)} placeholder="Tell us what you'd enjoy testing and how you could help…"/></label>
+          <label className="beta-textarea-label">Why would you like to become a LYKYOU Space Explorer?<textarea required minLength={20} maxLength={1200} rows={5} value={form.reason} onChange={(e)=>update("reason",e.target.value)} placeholder="Tell us what you'd enjoy testing and how you could help…"/></label>
 
           <div className="beta-consents">
             <label><input type="checkbox" checked={form.feedback_comfort} onChange={(e)=>update("feedback_comfort",e.target.checked)}/> I'm comfortable reporting bugs, testing features and sharing honest feedback. <b>*</b></label>
@@ -107,7 +107,7 @@ export default function BetaPage() {
           </div>
           <label className="beta-honeypot" aria-hidden="true">Leave this field empty<input tabIndex={-1} autoComplete="off" value={trap} onChange={(e)=>setTrap(e.target.value)}/></label>
           <div className="beta-privacy"><ShieldCheck size={16}/><span>Your application details will only be used by the LYKYOU Space team to review beta applications and contact applicants. Your application is separate from creating a LYKYOU Space member account. Application details are private and are visible only to authorised admins reviewing the beta.</span></div>
-          <button className="beta-submit" type="submit" disabled={busy}>{busy?"Submitting application…":"Submit beta application"} {!busy&&<ArrowRight size={17}/>}</button>
+          <button className="beta-submit" type="submit" disabled={busy}>{busy?"Submitting application…":"Submit Explorer application"} {!busy&&<ArrowRight size={17}/>}</button>
           <p className="beta-required">* Required confirmations. Applying does not guarantee selection. The beta is limited and selected applicants will be contacted by email.</p>
         </form>
       </section>}
