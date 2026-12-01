@@ -19,7 +19,7 @@ create index if not exists private_messages_recipient_created_idx
 create table if not exists public.private_saved_messages (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete cascade,
-  original_message_id uuid,
+  original_message_id uuid not null,
   sender_id uuid not null references auth.users(id) on delete cascade,
   sender_username text not null,
   sender_display_name text not null,
@@ -33,6 +33,8 @@ create index if not exists private_saved_messages_owner_saved_idx
   on public.private_saved_messages (owner_id, saved_at desc);
 
 alter table public.private_messages enable row level security;
+revoke update on table public.private_messages from authenticated;
+grant update (recipient_read_at) on table public.private_messages to authenticated;
 alter table public.private_saved_messages enable row level security;
 
 drop policy if exists private_messages_participant_read on public.private_messages;
@@ -74,6 +76,10 @@ create policy private_saved_messages_owner_insert on public.private_saved_messag
       where m.id = original_message_id
         and (m.sender_id = auth.uid() or m.recipient_id = auth.uid())
         and m.body = body
+        and m.sender_id = sender_id
+        and m.created_at = original_created_at
+        and sender_username = (select p.username from public.profiles p where p.id = m.sender_id)
+        and sender_display_name = (select p.display_name from public.profiles p where p.id = m.sender_id)
     )
   );
 
