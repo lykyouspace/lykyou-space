@@ -297,7 +297,7 @@ export default function ProfilePage() {
 
   if (!editing) return (
     <section className="member-profile-view">
-      <div className="member-profile-cover" style={coverDisplayUrl ? { backgroundImage: "linear-gradient(90deg,rgba(10,8,28,.28),rgba(10,8,28,.12)),url(" + coverDisplayUrl + ")", backgroundSize:"cover", backgroundPosition:"center" } : undefined}><span>✦ YOUR LYKYOU SPACE ✦</span></div>
+      <div className="member-profile-cover" onContextMenu={(event)=>event.preventDefault()} onDragStart={(event)=>event.preventDefault()} style={coverDisplayUrl ? { backgroundImage: "linear-gradient(90deg,rgba(10,8,28,.28),rgba(10,8,28,.12)),url(" + coverDisplayUrl + ")", backgroundSize:"cover", backgroundPosition:"center" } : undefined}><span>✦ YOUR LYKYOU SPACE ✦</span></div>
       <div className="member-profile-main">
         <div className="member-profile-avatar">{avatarDisplayUrl ? <ProfileMediaImage src={avatarUrl} alt="Profile" /> : (form.display_name || user.user_metadata?.display_name || "L").slice(0,1).toUpperCase()}</div>
         <div className="member-profile-title"><div><h2>{form.display_name || user.user_metadata?.display_name || "LYKYOU"}</h2><span>@{form.username || "username-not-set"}</span>{betaRecognition && <span className="beta-early-crew-badge">✦ Founding Explorer</span>}
