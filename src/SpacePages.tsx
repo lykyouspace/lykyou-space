@@ -39,6 +39,7 @@ const mainNav: NavItem[] = [
   { label: "Fandom Lab", path: "/fandom-lab", icon: Sparkles, description: "Interactive fandom tools and experiences" },
   { label: "LYKN Updates", path: "/updates", icon: Megaphone, description: "Fanclub updates and schedules" },
   { label: "Beta Access", path: "/beta", icon: Sparkles, description: "Apply to test LYKYOU Space early" },
+  { label: "Private Messages", path: "/messages", icon: MessageCircle, description: "Private text conversations" },
 ];
 const members = [
   { name: "WILLIAM", role: "Vocal · Performer", tone: "lavender", initials: "W" },
