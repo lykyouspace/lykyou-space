@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import "./profile-achievements.css";
+import { ProfileMediaImage, useProfileMediaUrl, getProfileMediaPath } from "../lib/profile-media";
 
 const MEMBERS = ["WILLIAM", "LEGO", "NUT", "HONG", "TUI"];
 
@@ -51,6 +52,8 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
+  const avatarDisplayUrl = useProfileMediaUrl(avatarUrl);
+  const coverDisplayUrl = useProfileMediaUrl(coverUrl);
   const [uploading, setUploading] = useState<"avatar" | "cover" | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -197,7 +200,7 @@ export default function ProfilePage() {
       const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       const path = (kind === "avatar" ? "avatars/" : "covers/") + user.id + "/" + kind + "-" + Date.now() + "." + ext;
       uploadedPath = path;
-      const { error: uploadError } = await supabase.storage.from("space-media").upload(path, file, { contentType: file.type, upsert: false });
+      const { error: uploadError } = await supabase.storage.from("profile-media").upload(path, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
       const url = supabase.storage.from("space-media").getPublicUrl(path).data.publicUrl;
       const previousUrl = kind === "avatar" ? avatarUrl : coverUrl;
@@ -214,7 +217,7 @@ export default function ProfilePage() {
           else setMessage(kind === "avatar" ? "Profile picture updated." : "Cover image updated.");
         } else setMessage(kind === "avatar" ? "Profile picture updated." : "Cover image updated.");
       } else setMessage(kind === "avatar" ? "Profile picture updated." : "Cover image updated.");
-    } catch (caught) { if (uploadedPath) await supabase.storage.from("space-media").remove([uploadedPath]); setError(caught instanceof Error ? caught.message : "Image upload failed."); }
+    } catch (caught) { if (uploadedPath) await supabase.storage.from("profile-media").remove([uploadedPath]); setError(caught instanceof Error ? caught.message : "Image upload failed."); }
     finally { setUploading(null); }
   }
 
@@ -295,9 +298,9 @@ export default function ProfilePage() {
 
   if (!editing) return (
     <section className="member-profile-view">
-      <div className="member-profile-cover" style={coverUrl ? { backgroundImage: "linear-gradient(90deg,rgba(10,8,28,.28),rgba(10,8,28,.12)),url(" + coverUrl + ")", backgroundSize:"cover", backgroundPosition:"center" } : undefined}><span>✦ YOUR LYKYOU SPACE ✦</span></div>
+      <div className="member-profile-cover" style={coverDisplayUrl ? { backgroundImage: "linear-gradient(90deg,rgba(10,8,28,.28),rgba(10,8,28,.12)),url(" + coverDisplayUrl + ")", backgroundSize:"cover", backgroundPosition:"center" } : undefined}><span>✦ YOUR LYKYOU SPACE ✦</span></div>
       <div className="member-profile-main">
-        <div className="member-profile-avatar">{avatarUrl ? <img src={avatarUrl} alt="Profile" /> : (form.display_name || user.user_metadata?.display_name || "L").slice(0,1).toUpperCase()}</div>
+        <div className="member-profile-avatar">{avatarDisplayUrl ? <ProfileMediaImage src={avatarUrl} alt="Profile" /> : (form.display_name || user.user_metadata?.display_name || "L").slice(0,1).toUpperCase()}</div>
         <div className="member-profile-title"><div><h2>{form.display_name || user.user_metadata?.display_name || "LYKYOU"}</h2><span>@{form.username || "username-not-set"}</span>{betaRecognition && <span className="beta-early-crew-badge">✦ Founding Explorer</span>}
         {earnedBadges.length>0 && <div className="profile-earned-badges" aria-label="Earned badges">{earnedBadges.map((badge:any)=><span className={"profile-earned-badge "+(badge.id==="space_founder"?"founder":"")} key={badge.id} title={badge.description}>✦ {badge.name}</span>)}</div>}</div><div className="member-profile-actions">{betaAccessStatus === "active" && <button className="button-outline" onClick={() => navigate("/beta-zone")}>Beta Testing Zone</button>}{betaAccessStatus === "completed" && <button className="button-outline" onClick={() => navigate("/beta-exit-survey")}>Beta exit survey</button>}{isStaff && <button className="button-outline" onClick={() => navigate("/admin")}>Admin HQ</button>}<button className="button-primary" onClick={() => setEditing(true)}>Edit profile</button><button className="button-outline" onClick={async()=>{if(supabase){await supabase.auth.signOut();navigate("/login");}}}>Log out</button></div></div>
         <div className="member-profile-media-actions">
@@ -334,7 +337,7 @@ export default function ProfilePage() {
           {commentError && <p className="auth-message error" role="alert">{commentError}</p>}
           {profileComments.length === 0 ? <div className="profile-comment-empty">No comments yet. Share your profile and invite your fandom friends to say hello.</div> : <div className="profile-comment-list">
             {profileComments.filter((comment: any) => !comment.parent_id).map((comment: any) => <article className="profile-comment" key={comment.id}>
-              <div className="profile-comment-main"><div className="profile-comment-avatar">{comment.author?.avatar_url ? <img src={comment.author.avatar_url} alt=""/> : (comment.author?.display_name ?? "L").slice(0,1).toUpperCase()}</div>
+              <div className="profile-comment-main"><div className="profile-comment-avatar">{comment.author?.avatar_url ? <ProfileMediaImage src={comment.author.avatar_url} alt=""/> : (comment.author?.display_name ?? "L").slice(0,1).toUpperCase()}</div>
                 <div className="profile-comment-content"><div className="profile-comment-meta"><strong>{comment.author?.display_name ?? "LYKYOU"}</strong><span>@{comment.author?.username ?? "lykyou"}</span><time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time></div><p>{comment.body}</p></div>
               </div>
             </article>)}
@@ -355,8 +358,8 @@ export default function ProfilePage() {
       {error && <div className="auth-message error" role="alert">{error}</div>}
       {message && <div className="auth-message success" role="status">{message}</div>}
       <div className="profile-media-tools">
-        <div className="profile-media-preview"><div className="profile-media-avatar">{avatarUrl ? <img src={avatarUrl} alt="Current profile" /> : (form.display_name || "L").slice(0,1).toUpperCase()}</div><div><strong>Profile picture</strong><span>JPG, PNG or WebP · up to 3 MB</span><label className="button-secondary profile-upload-button"><Camera size={15}/>{uploading === "avatar" ? "Uploading…" : "Upload picture"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("avatar",e.target.files?.[0]);e.currentTarget.value="";}} /></label></div></div>
-        <div className="profile-media-cover" style={coverUrl ? {backgroundImage:"url(" + coverUrl + ")",backgroundSize:"cover",backgroundPosition:"center"} : undefined}><div><strong>Cover image</strong><span>JPG, PNG or WebP · up to 3 MB</span><label className="button-secondary profile-upload-button"><ImagePlus size={15}/>{uploading === "cover" ? "Uploading…" : "Upload cover"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("cover",e.target.files?.[0]);e.currentTarget.value="";}} /></label></div></div>
+        <div className="profile-media-preview"><div className="profile-media-avatar">{avatarDisplayUrl ? <ProfileMediaImage src={avatarUrl} alt="Current profile" /> : (form.display_name || "L").slice(0,1).toUpperCase()}</div><div><strong>Profile picture</strong><span>JPG, PNG or WebP · up to 3 MB</span><label className="button-secondary profile-upload-button"><Camera size={15}/>{uploading === "avatar" ? "Uploading…" : "Upload picture"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("avatar",e.target.files?.[0]);e.currentTarget.value="";}} /></label></div></div>
+        <div className="profile-media-cover" style={coverDisplayUrl ? {backgroundImage:"url(" + coverDisplayUrl + ")",backgroundSize:"cover",backgroundPosition:"center"} : undefined}><div><strong>Cover image</strong><span>JPG, PNG or WebP · up to 3 MB</span><label className="button-secondary profile-upload-button"><ImagePlus size={15}/>{uploading === "cover" ? "Uploading…" : "Upload cover"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e)=>{void uploadProfileImage("cover",e.target.files?.[0]);e.currentTarget.value="";}} /></label></div></div>
       </div>
       <p className="media-storage-note">LYKYOU Space has limited media storage. Please upload only necessary, compressed images (up to 3 MB). For videos, use YouTube links or embeds instead of uploading files. Whenever possible, share an external URL for other media too.</p>
       <div className="profile-editor-actions">{isStaff && <button type="button" className="button-outline" onClick={()=>navigate("/admin")}>Open Admin HQ</button>}<button type="button" className="button-outline" onClick={async()=>{if(supabase){await supabase.auth.signOut();navigate("/login");}}}>Log out</button></div>
