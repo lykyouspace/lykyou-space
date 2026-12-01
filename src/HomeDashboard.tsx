@@ -4,6 +4,7 @@ import "./styles.css";
 import { useAuth, useStaffRole } from "./lib/auth";
 import type { CSSProperties, ReactNode } from "react";
 import { supabase } from "./lib/supabase";
+import { ProfileMediaImage } from "./lib/profile-media";
 
 /* ==========================================================================
    LYKYOU Space — Home dashboard
@@ -396,7 +397,7 @@ function Avatar({
   } as CSSProperties;
   return (
     <span className={`avatar${ring ? " ringed" : ""}`} style={style} aria-hidden="true">
-      {src ? <img src={src} alt="" /> : memberIndex >= 0 ? null : name.charAt(0).toUpperCase()}
+      {src ? <ProfileMediaImage src={src} alt="" /> : memberIndex >= 0 ? null : name.charAt(0).toUpperCase()}
     </span>
   );
 }
