@@ -202,17 +202,16 @@ export default function ProfilePage() {
       uploadedPath = path;
       const { error: uploadError } = await supabase.storage.from("profile-media").upload(path, file, { contentType: file.type, upsert: false });
       if (uploadError) throw uploadError;
-      const url = supabase.storage.from("space-media").getPublicUrl(path).data.publicUrl;
-      const previousUrl = kind === "avatar" ? avatarUrl : coverUrl;
-      const { error: saveError } = await supabase.from("profiles").update(kind === "avatar" ? { avatar_url: url } : { cover_url: url }).eq("id", user.id);
+      const previousRef = kind === "avatar" ? avatarUrl : coverUrl;
+      const { error: saveError } = await supabase.from("profiles").update(kind === "avatar" ? { avatar_url: path } : { cover_url: path }).eq("id", user.id);
       if (saveError) throw saveError;
-      if (kind === "avatar") setAvatarUrl(url); else setCoverUrl(url);
-      if (previousUrl) {
-        const marker = "/storage/v1/object/public/space-media/";
-        const oldPath = previousUrl.includes(marker) ? decodeURIComponent(previousUrl.split(marker)[1].split("?")[0]) : "";
+      if (kind === "avatar") setAvatarUrl(path); else setCoverUrl(path);
+      if (previousRef) {
+        const oldPath = getProfileMediaPath(previousRef);
         const expectedFolder = (kind === "avatar" ? "avatars/" : "covers/") + user.id + "/";
-        if (oldPath.startsWith(expectedFolder)) {
-          const { error: cleanupError } = await supabase.storage.from("space-media").remove([oldPath]);
+        if (oldPath?.startsWith(expectedFolder)) {
+          const oldBucket = previousRef.includes("/storage/v1/object/public/space-media/") ? "space-media" : "profile-media";
+          const { error: cleanupError } = await supabase.storage.from(oldBucket).remove([oldPath]);
           if (cleanupError) setMessage("Your image was updated, but the previous file could not be cleaned up.");
           else setMessage(kind === "avatar" ? "Profile picture updated." : "Cover image updated.");
         } else setMessage(kind === "avatar" ? "Profile picture updated." : "Cover image updated.");
