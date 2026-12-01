@@ -75,11 +75,11 @@ create policy private_saved_messages_owner_insert on public.private_saved_messag
       select 1 from public.private_messages m
       where m.id = original_message_id
         and (m.sender_id = auth.uid() or m.recipient_id = auth.uid())
-        and m.body = body
-        and m.sender_id = sender_id
-        and m.created_at = original_created_at
-        and sender_username = (select p.username from public.profiles p where p.id = m.sender_id)
-        and sender_display_name = (select p.display_name from public.profiles p where p.id = m.sender_id)
+        and m.body = private_saved_messages.body
+        and m.sender_id = private_saved_messages.sender_id
+        and m.created_at = private_saved_messages.original_created_at
+        and private_saved_messages.sender_username = (select p.username from public.profiles p where p.id = m.sender_id)
+        and private_saved_messages.sender_display_name = (select p.display_name from public.profiles p where p.id = m.sender_id)
     )
   );
 
