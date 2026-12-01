@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Bookmark, Check, Clock3, Inbox, LoaderCircle, MessageCircle, RefreshCw, Search, Send, ShieldAlert, Star } from "lucide-react";
+import { ArrowLeft, Bookmark, Check, Clock3, Inbox, LoaderCircle, MessageCircle, RefreshCw, Search, Send, ShieldAlert, Star, UserX } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import "./messages-page.css";
@@ -130,6 +130,15 @@ export default function MessagesPage() {
     else { setNotice("Saved to your personal Saved Messages."); await load(); }
   }
 
+  async function blockContact() {
+    if (!user || !supabase || !activeContact) return;
+    const confirmed = window.confirm(`Block @${activeContact.username}? They won't be able to message you, and you won't be able to message them.`);
+    if (!confirmed) return;
+    const { error: blockError } = await supabase.from("blocks").insert({ blocker_id: user.id, blocked_user_id: activeContact.id });
+    if (blockError && blockError.code !== "23505") setError(blockError.message);
+    else { setNotice(`@\u200b${activeContact.username} has been blocked.`); setActiveContact(null); await load(); }
+  }
+
   async function unsave(id: string) {
     if (!supabase || !user) return;
     const { error: deleteError } = await supabase.from("private_saved_messages").delete().eq("id", id).eq("owner_id", user.id);
@@ -155,15 +164,15 @@ export default function MessagesPage() {
       </aside>
       <div className={activeContact ? "messages-thread" : "messages-thread messages-thread-empty"}>
         {activeContact ? <>
-          <header className="messages-thread-head"><button className="messages-back" onClick={() => setActiveContact(null)} aria-label="Back to conversations"><ArrowLeft size={17}/></button><span className="messages-avatar">{activeContact.avatar_url ? <img src={activeContact.avatar_url} alt=""/> : (activeContact.display_name || "L").slice(0,1).toUpperCase()}</span><div><strong>{activeContact.display_name}</strong><small>@{activeContact.username}</small></div></header>
+          <header className="messages-thread-head"><button className="messages-back" onClick={() => setActiveContact(null)} aria-label="Back to conversations"><ArrowLeft size={17}/></button><span className="messages-avatar">{activeContact.avatar_url ? <img src={activeContact.avatar_url} alt=""/> : (activeContact.display_name || "L").slice(0,1).toUpperCase()}</span><div><strong>{activeContact.display_name}</strong><small>@{activeContact.username}</small></div><button className="messages-block" onClick={() => void blockContact()} title="Block this member"><UserX size={14}/> Block</button></header>
           <div className="messages-thread-body">
-            {thread.length === 0 ? <div className="messages-empty-thread"><MessageCircle size={25}/><p>This is the beginning of your conversation. Say hello!</p></div> : thread.map((message) => <article key={message.id} className={message.sender_id === user.id ? "message-bubble mine" : "message-bubble theirs"}><p>{message.body}</p><footer><time>{new Date(message.created_at).toLocaleString()}</time><span>{expiryLabel(message.created_at)}</span>{message.sender_id === user.id ? <span>{message.recipient_read_at ? "Seen" : "Sent"}</span> : <button onClick={() => void saveMessage(message)} title="Save a personal copy"><Bookmark size={13}/> Save</button>}</footer></article>)}
+            {thread.length === 0 ? <div className="messages-empty-thread"><MessageCircle size={25}/><p>This is the beginning of your conversation. Say hello!</p></div> : thread.map((message) => <article key={message.id} className={message.sender_id === user.id ? "message-bubble mine" : "message-bubble theirs"}><p>{message.body}</p><footer><time>{new Date(message.created_at).toLocaleString()}</time><span>{expiryLabel(message.created_at)}</span>{message.sender_id === user.id && <span>{message.recipient_read_at ? "Seen" : "Sent"}</span>}<button onClick={() => void saveMessage(message)} title="Save a personal copy"><Bookmark size={13}/> Save</button></footer></article>)}
           </div>
           <form className="messages-compose" onSubmit={sendMessage}><textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} rows={2} placeholder="Write a private message…" required/><div><small>{draft.length}/2000 · Text only · No attachments</small><button type="submit" disabled={sending || !draft.trim()}><Send size={15}/>{sending ? "Sending…" : "Send message"}</button></div></form>
         </> : <div className="messages-empty-thread"><MessageCircle size={30}/><h3>Your conversations live here</h3><p>Choose a conversation or find a LYKYOU by @username to send a message.</p></div>}
       </div>
     </div>}
     {tab === "saved" && <div className="messages-saved-list">{saved.length === 0 ? <div className="messages-empty-thread"><Star size={28}/><h3>No saved messages yet</h3><p>Save a message from any conversation. Only you can see your saved copy.</p></div> : saved.map((item) => <article className="messages-saved-card" key={item.id}><div><span>FROM {item.sender_display_name.toUpperCase()} · @{item.sender_username}</span><p>{item.body}</p><small>Original message · {new Date(item.original_created_at).toLocaleString()} · Saved {new Date(item.saved_at).toLocaleDateString()}</small></div><button onClick={() => void unsave(item.id)} title="Remove saved message"><Check size={14}/> Saved</button></article>)}</div>}
-    <footer className="messages-safety"><ShieldAlert size={15}/><span>Keep personal information private. You can block or report members through the community safety tools. If someone makes you uncomfortable, stop replying and contact the moderation team.</span></footer>
+    <footer className="messages-safety"><ShieldAlert size={15}/><span>Keep personal information private. Use Block if you do not want further contact. If someone makes you uncomfortable, stop replying and contact the moderation team.</span></footer>
   </section>;
 }
