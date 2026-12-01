@@ -39,7 +39,6 @@ const mainNav: NavItem[] = [
   { label: "Fandom Lab", path: "/fandom-lab", icon: Sparkles, description: "Interactive fandom tools and experiences" },
   { label: "LYKN Updates", path: "/updates", icon: Megaphone, description: "Fanclub updates and schedules" },
   { label: "Beta Access", path: "/beta", icon: Sparkles, description: "Apply to test LYKYOU Space early" },
-  { label: "Private Messages", path: "/messages", icon: MessageCircle, description: "Private text conversations" },
 ];
 const members = [
   { name: "WILLIAM", role: "Vocal · Performer", tone: "lavender", initials: "W" },
@@ -333,6 +332,7 @@ function SpacePages() {
       <div className="sidebar-divider"/>
       <div className="sidebar-label">YOUR CORNER</div>
       <button className="nav-link nav-button" onClick={() => go("/members")}><Heart size={18}/><span>My Friends</span></button>
+      <button className="nav-link nav-button" onClick={() => go(user ? "/messages" : "/login")}><MessageCircle size={18}/><span>Private Messages</span></button>
       <button className="nav-link nav-button" onClick={() => go("/groups")}><Users size={18}/><span>My Groups</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/bookmarks" : "/login")}><Bookmark size={18}/><span>Bookmarks</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/notifications" : "/login")}><Bell size={18}/><span>Notifications</span></button>
