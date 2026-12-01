@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { KeyRound, RefreshCw, Shield, ShieldCheck, UserPlus, Users, ClipboardList } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
+import { getProfileMediaPath } from "../lib/profile-media";
 
 type StaffRow = { user_id: string; role: string; active: boolean; username?: string; display_name?: string };
 
@@ -243,6 +244,46 @@ export default function AdminHQPage() {
     setBusy(false);
   }
 
+  async function protectExistingProfileMedia() {
+    if (!supabase || !isOwner) return;
+    if (!window.confirm("Move existing profile pictures and cover images into the private profile-media bucket, update member profiles, and remove their old public copies? This only affects profile pictures and covers.")) return;
+    setBusy(true); setError(""); setMessage("");
+    let moved = 0; let skipped = 0; const failures: string[] = [];
+    try {
+      const { data: profiles, error: listError } = await supabase.from("profiles").select("id,avatar_url,cover_url").limit(1000);
+      if (listError) throw listError;
+      for (const profile of profiles ?? []) {
+        for (const field of ["avatar_url", "cover_url"] as const) {
+          const oldUrl = profile[field];
+          if (!oldUrl || !oldUrl.includes("/storage/v1/object/public/space-media/")) continue;
+          const oldPath = getProfileMediaPath(oldUrl);
+          if (!oldPath) { skipped++; continue; }
+          try {
+            const response = await fetch(oldUrl);
+            if (!response.ok) throw new Error("Could not read the existing public image.");
+            const blob = await response.blob();
+            const contentType = blob.type || "image/jpeg";
+            const { error: uploadError } = await supabase.storage.from("profile-media").upload(oldPath, blob, { contentType, upsert: true });
+            if (uploadError) throw uploadError;
+            const { error: updateError } = await supabase.from("profiles").update({ [field]: oldPath }).eq("id", profile.id);
+            if (updateError) {
+              await supabase.storage.from("profile-media").remove([oldPath]);
+              throw updateError;
+            }
+            const { error: removeError } = await supabase.storage.from("space-media").remove([oldPath]);
+            if (removeError) failures.push(profile.id + " (" + field + "): private copy saved, but old public copy could not be removed");
+            else moved++;
+          } catch (caught) {
+            failures.push(profile.id + " (" + field + "): " + (caught instanceof Error ? caught.message : "migration failed"));
+          }
+        }
+      }
+      setMessage("Profile media protection finished. " + moved + " image(s) moved to private storage." + (skipped ? " " + skipped + " skipped." : "") + (failures.length ? " " + failures.length + " item(s) need attention; " + failures.slice(0, 3).join("; ") : ""));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Profile media migration failed.");
+    } finally { setBusy(false); }
+  }
+
   async function reviewProject(projectId: string, status: "published" | "rejected") {
     if (!supabase || !isModerator) return;
     setBusy(true); setError("");
@@ -271,6 +312,10 @@ export default function AdminHQPage() {
           {isAdmin && <><button onClick={()=>navigate("/admin/beta")}><ClipboardList size={16}/> Beta applications <span>Review applicants →</span></button><button onClick={()=>navigate("/admin/beta-testing")}><ShieldCheck size={16}/> Beta Testing HQ <span>Feedback, tasks & tester access →</span></button></>}
         </div>
       </div>
+      {isOwner && <div className="admin-hq-section">
+        <div className="admin-section-heading"><div><h3>Profile image protection</h3><p>Move existing member profile pictures and covers from the public media bucket into private storage. The site will use temporary viewing links for protected images.</p></div><ShieldCheck size={19}/></div>
+        <button className="button-primary" onClick={() => void protectExistingProfileMedia()} disabled={busy}>{busy ? "Protecting profile images…" : "Protect existing profile images"}</button>
+      </div>}
       <div className="admin-hq-stats">
         <div><Users size={18}/><strong>{staff.length || "—"}</strong><span>Active staff roles</span></div>
         <div><KeyRound size={18}/><strong>{isOwner ? "Owner" : isAdmin ? "Admin" : "Staff"}</strong><span>Your access level</span></div>
