@@ -4281,3 +4281,6 @@ body { min-width: 320px; overflow-x: hidden; }
 .groups-collab-page .groups-side-row{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .groups-collab-page .groups-side-card>p{display:flex;gap:8px;align-items:flex-start;color:var(--muted,#a9a5bd);font-size:12px;line-height:1.5}
 @media(max-width:760px){.groups-collab-page .group-create{grid-template-columns:1fr}.groups-collab-page .group-create>div:first-child,.groups-collab-page .group-create textarea,.groups-collab-page .group-create button{grid-column:1;grid-row:auto}.groups-collab-page .group-workspace-columns{grid-template-columns:1fr}.groups-collab-page .group-workspace-head{flex-direction:column}.groups-collab-page .group-workspace{padding:13px}}
+
+.groups-collab-page .group-mission-progress{height:6px;border-radius:99px;overflow:hidden;background:rgba(196,181,253,.13)}
+.groups-collab-page .group-mission-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#7dd3fc);transition:width .2s ease}
