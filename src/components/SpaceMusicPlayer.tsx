@@ -13,20 +13,25 @@ declare global {
 }
 
 const TRACKS = [
-  { title: "Always Been", videoId: "OGNDN-K8RY4" },
-  { title: "MAY I?", videoId: "eH7nqC19Sqg" },
-  { title: "UMM UMM", videoId: "3B6uubvCtTA" },
-  { title: "NO WORRIES", videoId: "ZlStESuBMhE" },
-  { title: "CHARM", videoId: "EZ7AO_G0MkE" },
-  { title: "TRUST ME", videoId: "9np-lAtCRpQ" },
-  { title: "SUGOI", videoId: "nFp4zjAARFs" },
-  { title: "TRICK OR TREAT", videoId: "b0V35uxCnmY" },
-  { title: "LYKYOU", videoId: "kWm-prKFnok" },
-  { title: "FOREGROUND", videoId: "QxQVJatEBT8" },
-  { title: "FEEL LIKE ME", videoId: "dtt4SM-vhm0" },
-  { title: "IF ONLY", videoId: "hBJDV9A9_8A" },
-  { title: "OH MY GOSH", videoId: "J98lNjsgUvA" },
-  { title: "NOT AGAIN", videoId: "FS9htOhi24c" },
+  { title: "Always Been", videoId: "OGNDN-K8RY4", artist: "LYKN" },
+  { title: "MAY I?", videoId: "eH7nqC19Sqg", artist: "LYKN" },
+  { title: "UMM UMM", videoId: "3B6uubvCtTA", artist: "LYKN" },
+  { title: "NO WORRIES", videoId: "ZlStESuBMhE", artist: "LYKN" },
+  { title: "CHARM", videoId: "EZ7AO_G0MkE", artist: "LYKN" },
+  { title: "TRUST ME", videoId: "9np-lAtCRpQ", artist: "LYKN" },
+  { title: "SUGOI", videoId: "nFp4zjAARFs", artist: "LYKN" },
+  { title: "TRICK OR TREAT", videoId: "b0V35uxCnmY", artist: "LYKN" },
+  { title: "LYKYOU", videoId: "kWm-prKFnok", artist: "LYKN" },
+  { title: "FOREGROUND", videoId: "QxQVJatEBT8", artist: "LYKN" },
+  { title: "FEEL LIKE ME", videoId: "dtt4SM-vhm0", artist: "LYKN" },
+  { title: "IF ONLY", videoId: "hBJDV9A9_8A", artist: "LYKN" },
+  { title: "OH MY GOSH", videoId: "J98lNjsgUvA", artist: "LYKN" },
+  { title: "NOT AGAIN", videoId: "FS9htOhi24c", artist: "LYKN" },
+  { title: "LET'S GO", videoId: "CvTuWXb-8hk", artist: "HONGSHI · HONG" },
+  { title: "TASTY", videoId: "fg5DGDB-frw", artist: "NUTDAN · NUT" },
+  { title: "FLASHBACK", videoId: "Kq5ZmWrtnW8", artist: "WILLIAM" },
+  { title: "BLOOM", videoId: "cqW6CfRZOlc", artist: "TUI" },
+  { title: "RICH", videoId: "2dy89J7ROmQ", artist: "LEGO" },
 ];
 
 const DISMISSED_KEY = "lykyou-space-music-dismissed";
@@ -162,7 +167,7 @@ export default function SpaceMusicPlayer() {
           <div className="space-music-track">
             <span className="space-music-kicker"><Music2 size={12} /> LYKYOU SPACE SOUNDTRACK</span>
             <strong>{TRACKS[currentIndex].title}</strong>
-            <span>LYKN · {currentIndex + 1} of {TRACKS.length}</span>
+            <span>{TRACKS[currentIndex].artist} · {currentIndex + 1} of {TRACKS.length}</span>
           </div>
           <div className="space-music-heading-actions">
             <button className="space-music-icon-button" type="button" onClick={() => setIsExpanded(v => !v)} aria-label={isExpanded ? "Shrink video" : "Expand video"}>
