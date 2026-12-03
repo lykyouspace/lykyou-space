@@ -179,6 +179,6 @@
   .space-music-controls { gap: 1px; }
   .space-music-controls button { width: 26px; height: 26px; }
   .space-music-controls .space-music-play { width: 29px; height: 29px; }
-  .space-music-dismiss { display: none; }
+  .space-music-dismiss { display: grid; width: 26px; height: 26px; }
   .space-music-video-panel.is-expanded { width: calc(100vw - 16px); }
 }
