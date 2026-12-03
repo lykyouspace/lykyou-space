@@ -48,6 +48,7 @@ export default function SpaceMusicPlayer() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [showPlaylist, setShowPlaylist] = useState(false);
   const [volume, setVolume] = useState(DEFAULT_VOLUME);
@@ -55,15 +56,15 @@ export default function SpaceMusicPlayer() {
   useEffect(() => { currentIndexRef.current = currentIndex; }, [currentIndex]);
 
   useEffect(() => {
-    if (!visible || !hostRef.current) return;
+    if (!visible || !showVideo || !hostRef.current) return;
     let disposed = false;
 
     const createPlayer = () => {
       if (disposed || !window.YT?.Player || !hostRef.current || playerRef.current) return;
       playerRef.current = new window.YT.Player(hostRef.current, {
-        width: "200",
+        width: "356",
         height: "200",
-        videoId: TRACKS[0].videoId,
+        videoId: TRACKS[currentIndexRef.current].videoId,
         playerVars: {
           autoplay: 1,
           controls: 1,
@@ -75,8 +76,7 @@ export default function SpaceMusicPlayer() {
         },
         events: {
           onReady: (event: any) => {
-            event.target.setVolume(DEFAULT_VOLUME);
-            event.target.playVideo();
+            event.target.setVolume(volume);
             setIsReady(true);
           },
           onStateChange: (event: any) => {
@@ -118,7 +118,7 @@ export default function SpaceMusicPlayer() {
       setIsReady(false);
       setIsPlaying(false);
     };
-  }, [visible]);
+  }, [visible, showVideo]);
 
   useEffect(() => {
     if (isReady) playerRef.current?.setVolume(volume);
@@ -128,15 +128,29 @@ export default function SpaceMusicPlayer() {
     const next = (index + TRACKS.length) % TRACKS.length;
     currentIndexRef.current = next;
     setCurrentIndex(next);
-    playerRef.current?.loadVideoById(TRACKS[next].videoId);
-    playerRef.current?.setVolume(volume);
-    playerRef.current?.playVideo();
+    if (showVideo && playerRef.current) {
+      playerRef.current.loadVideoById(TRACKS[next].videoId);
+      playerRef.current.setVolume(volume);
+      playerRef.current.playVideo();
+    } else {
+      setShowVideo(true);
+    }
   };
 
   const togglePlayback = () => {
+    if (!showVideo) {
+      setShowVideo(true);
+      return;
+    }
     if (!isReady) return;
     if (isPlaying) playerRef.current?.pauseVideo();
     else playerRef.current?.playVideo();
+  };
+
+  const closeVideo = () => {
+    try { playerRef.current?.pauseVideo(); } catch { /* player may not be ready */ }
+    setShowVideo(false);
+    setIsExpanded(false);
   };
 
   const openPlayer = () => {
@@ -147,6 +161,7 @@ export default function SpaceMusicPlayer() {
   const closePlayer = () => {
     try { window.localStorage.setItem(DISMISSED_KEY, "true"); } catch { /* storage may be unavailable */ }
     setVisible(false);
+    setShowVideo(false);
     setIsExpanded(false);
   };
 
@@ -160,66 +175,66 @@ export default function SpaceMusicPlayer() {
   }
 
   return (
-    <>
-      {isExpanded && <button className="space-music-backdrop" type="button" onClick={() => setIsExpanded(false)} aria-label="Close expanded video" />}
-      <aside className={`space-music-player${isExpanded ? " is-expanded" : ""}`} aria-label="LYKN music player">
-        <div className="space-music-player-heading">
+    <aside className="space-music-dock" aria-label="LYKN mini music player">
+      {showVideo && (
+        <section className={`space-music-video-panel${isExpanded ? " is-expanded" : ""}`} aria-label="YouTube video player">
+          <div className="space-music-video-heading">
+            <span><Music2 size={13} /> NOW PLAYING · {TRACKS[currentIndex].title}</span>
+            <div>
+              <button className="space-music-icon-button" type="button" onClick={() => setIsExpanded(v => !v)} aria-label={isExpanded ? "Shrink video" : "Expand video"}>
+                {isExpanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              </button>
+              <button className="space-music-icon-button" type="button" onClick={closeVideo} aria-label="Close video panel">
+                <X size={16} />
+              </button>
+            </div>
+          </div>
+          <div className="space-music-youtube-host" ref={hostRef} />
+        </section>
+      )}
+
+      <div className="space-music-player">
+        <div className="space-music-dock-main">
+          <div className="space-music-cover" aria-hidden="true"><Music2 size={18} /></div>
           <div className="space-music-track">
-            <span className="space-music-kicker"><Music2 size={12} /> LYKYOU SPACE SOUNDTRACK</span>
             <strong>{TRACKS[currentIndex].title}</strong>
-            <span>{TRACKS[currentIndex].artist} · {currentIndex + 1} of {TRACKS.length}</span>
+            <span>{TRACKS[currentIndex].artist}</span>
           </div>
-          <div className="space-music-heading-actions">
-            <button className="space-music-icon-button" type="button" onClick={() => setIsExpanded(v => !v)} aria-label={isExpanded ? "Shrink video" : "Expand video"}>
-              {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+          <div className="space-music-controls">
+            <button type="button" onClick={() => selectTrack(currentIndex - 1)} aria-label="Previous song"><SkipBack size={16} /></button>
+            <button className="space-music-play" type="button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"}>
+              {isPlaying ? <Pause size={17} /> : <Play size={17} />}
             </button>
-            <button className="space-music-icon-button" type="button" onClick={closePlayer} aria-label="Close music player">
-              <X size={17} />
-            </button>
+            <button type="button" onClick={() => selectTrack(currentIndex + 1)} aria-label="Next song"><SkipForward size={16} /></button>
           </div>
-        </div>
-
-        <div className="space-music-youtube-host" ref={hostRef} />
-
-        <div className="space-music-controls">
-          <button type="button" onClick={() => selectTrack(currentIndex - 1)} aria-label="Previous song"><SkipBack size={16} /></button>
-          <button className="space-music-play" type="button" onClick={togglePlayback} aria-label={isPlaying ? "Pause" : "Play"} disabled={!isReady}>
-            {isPlaying ? <Pause size={17} /> : <Play size={17} />}
-          </button>
-          <button type="button" onClick={() => selectTrack(currentIndex + 1)} aria-label="Next song"><SkipForward size={16} /></button>
-          <div className="space-music-volume">
-            <Volume2 size={14} />
-            <input aria-label="Music volume" type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))} />
-          </div>
-          <button type="button" onClick={() => setShowPlaylist(v => !v)} aria-label="Show playlist" aria-expanded={showPlaylist}>
+          <button className="space-music-icon-button space-music-list-toggle" type="button" onClick={() => setShowPlaylist(v => !v)} aria-label="Show playlist" aria-expanded={showPlaylist}>
             {showPlaylist ? <ChevronDown size={16} /> : <ListMusic size={16} />}
           </button>
+          <button className="space-music-icon-button space-music-dismiss" type="button" onClick={closePlayer} aria-label="Close music player"><X size={16} /></button>
+        </div>
+
+        <div className="space-music-dock-bottom">
+          <span className={isPlaying ? "is-playing" : ""}>{isPlaying ? "PLAYING" : showVideo ? "VIDEO OPEN" : "LYKN SOUNDTRACK"}</span>
+          <div className="space-music-volume">
+            <Volume2 size={13} />
+            <input aria-label="Music volume" type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))} />
+          </div>
+          {showVideo && <a href={`https://www.youtube.com/watch?v=${TRACKS[currentIndex].videoId}`} target="_blank" rel="noreferrer" aria-label="Open current video on YouTube"><ExternalLink size={13} /></a>}
         </div>
 
         {showPlaylist && (
           <div className="space-music-playlist">
             {TRACKS.map((track, index) => (
-              <button
-                key={track.videoId}
-                type="button"
-                className={index === currentIndex ? "is-current" : ""}
-                onClick={() => selectTrack(index)}
-              >
+              <button key={track.videoId} type="button" className={index === currentIndex ? "is-current" : ""} onClick={() => selectTrack(index)}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{track.title}</strong>
+                <small>{track.artist}</small>
                 {index === currentIndex && <span className="space-music-now-playing">NOW</span>}
               </button>
             ))}
           </div>
         )}
-
-        <div className="space-music-player-footer">
-          <span>{isPlaying ? "Playing · Low volume" : "If playback doesn't start, tap play"}</span>
-          <a href={`https://www.youtube.com/watch?v=${TRACKS[currentIndex].videoId}`} target="_blank" rel="noreferrer" aria-label="Open current official video on YouTube">
-            <ExternalLink size={13} />
-          </a>
-        </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 }
