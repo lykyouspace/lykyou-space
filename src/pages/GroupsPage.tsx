@@ -49,7 +49,7 @@ export default function GroupsPage() {
       (mine ?? []).forEach((row: any) => { map[row.group_id] = row.status; });
       setMemberships(map);
     } else setMemberships({});
-    if (isModerator) {
+    if (isModerator || rows.some((group) => group.created_by === user?.id)) {
       const { data: requests } = await supabase.from("group_members")
         .select("group_id,user_id,joined_at").eq("status", "pending").order("joined_at", { ascending: true }).limit(50);
       const ids = [...new Set((requests ?? []).map((row: any) => row.user_id))];
@@ -210,7 +210,7 @@ export default function GroupsPage() {
             </section>
           </div>
         </section>}
-        {isModerator&&<section className="group-requests"><div className="member-panel-heading"><h3>Pending group requests</h3><span>{pending.length}</span></div>{pending.length===0?<p className="member-empty small">No pending group requests.</p>:pending.map(row=><div className="group-request-row" key={row.group_id+row.user_id}><div><strong>{row.person?.display_name??"LYKYOU"}</strong><span>@{row.person?.username??"member"} · {row.group?.name??"Group"}</span></div><button onClick={()=>void approve(row.group_id,row.user_id)} disabled={busy===row.group_id+row.user_id}>Approve</button></div>)}</section>}
+        {(isModerator || groups.some(group=>group.created_by===user?.id))&&<section className="group-requests"><div className="member-panel-heading"><h3>Pending group requests</h3><span>{pending.length}</span></div>{pending.length===0?<p className="member-empty small">No pending group requests.</p>:pending.map(row=><div className="group-request-row" key={row.group_id+row.user_id}><div><strong>{row.person?.display_name??"LYKYOU"}</strong><span>@{row.person?.username??"member"} · {row.group?.name??"Group"}</span></div><button onClick={()=>void approve(row.group_id,row.user_id)} disabled={busy===row.group_id+row.user_id}>Approve</button></div>)}</section>}
       </div>
       <aside className="groups-side-content"><section className="groups-side-card"><span className="eyebrow">YOUR LITTLE CORNER</span><h3>My groups</h3>{activeGroups.length?activeGroups.slice(0,6).map(group=><button className="groups-side-row" key={group.id} onClick={()=>void loadWorkspace(group)}><span className="groups-side-icon">✦</span><div><strong>{group.name}</strong><small>{group.group_type.replace("_"," ")}</small></div><ChevronRight size={14}/></button>):<p>You haven't joined a group yet. Create one or request to join a team.</p>}</section><section className="groups-side-card"><span className="eyebrow">HOW GROUPS WORK</span><h3>Three ways to team up</h3><p><Target size={15}/> <strong>Play together</strong> — shared missions and challenges.</p><p><ListChecks size={15}/> <strong>Build together</strong> — projects, tasks and deadlines.</p><p><CalendarDays size={15}/> <strong>Achieve together</strong> — track team progress as you contribute.</p></section></aside>
     </div>
