@@ -26,6 +26,7 @@ export default function GroupsPage() {
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const [missions, setMissions] = useState<Mission[]>([]);
   const [completedMissionIds, setCompletedMissionIds] = useState<string[]>([]);
+  const [missionCounts, setMissionCounts] = useState<Record<string,number>>({});
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Record<string,Task[]>>({});
   const [missionTitle, setMissionTitle] = useState("");
@@ -80,9 +81,13 @@ export default function GroupsPage() {
     setProjects((projectRows ?? []) as Project[]);
     const missionIds=(missionRows??[]).map((m:any)=>m.id);
     if(user && missionIds.length){
-      const {data:mine}=await supabase.from("group_mission_completions").select("mission_id").eq("user_id",user.id).in("mission_id",missionIds);
+      const [{data:mine},{data:allCompletions}]=await Promise.all([
+        supabase.from("group_mission_completions").select("mission_id").eq("user_id",user.id).in("mission_id",missionIds),
+        supabase.from("group_mission_completions").select("mission_id").in("mission_id",missionIds),
+      ]);
       setCompletedMissionIds((mine??[]).map((x:any)=>x.mission_id));
-    } else setCompletedMissionIds([]);
+      const counts:Record<string,number>={};(allCompletions??[]).forEach((x:any)=>{counts[x.mission_id]=(counts[x.mission_id]??0)+1;});setMissionCounts(counts);
+    } else {setCompletedMissionIds([]);setMissionCounts({});}
     const projectIds=(projectRows??[]).map((p:any)=>p.id);
     if(projectIds.length){
       const {data:taskRows}=await supabase.from("group_project_tasks").select("id,project_id,title,details,status,due_at").in("project_id",projectIds).order("created_at",{ascending:true});
@@ -144,7 +149,7 @@ export default function GroupsPage() {
     setBusy(mission.id);
     const {error:e}=await supabase.from("group_mission_completions").insert({mission_id:mission.id,user_id:user.id});
     if(e)setError(e.code==="23505"?"You've already completed this mission.":e.message);
-    else{setCompletedMissionIds(v=>[...v,mission.id]);setMessage("Your contribution has been counted.");}
+    else{setCompletedMissionIds(v=>[...v,mission.id]);setMissionCounts(v=>({...v,[mission.id]:(v[mission.id]??0)+1}));setMessage("Your contribution has been counted.");}
     setBusy("");
   }
   async function createProject(event:FormEvent){
@@ -202,7 +207,7 @@ export default function GroupsPage() {
           <div className="group-workspace-columns">
             <section className="group-tool-panel"><div className="group-tool-title"><Target size={18}/><div><h4>Shared missions</h4><p>Every member's contribution moves the team forward.</p></div></div>
               {canManage&&<form className="group-tool-form" onSubmit={createMission}><input value={missionTitle} onChange={e=>setMissionTitle(e.target.value)} placeholder="Mission title" maxLength={100} required/><textarea value={missionDescription} onChange={e=>setMissionDescription(e.target.value)} placeholder="What should the team do?" rows={2}/><label>Team target <input type="number" min="1" max="10000" value={missionGoal} onChange={e=>setMissionGoal(e.target.value)}/></label><button className="button-primary button-small" disabled={busy==="mission"}><Plus size={14}/> Add mission</button></form>}
-              {missions.length===0?<p className="member-empty small">No missions yet. The group owner can add the first challenge.</p>:missions.map(m=><article className="group-mission-card" key={m.id}><strong>{m.title}</strong><p>{m.description}</p><small>Team target: {m.goal_count} contributions</small>{completedMissionIds.includes(m.id)?<span className="group-status"><Check size={13}/> You contributed</span>:<button className="button-outline button-small" onClick={()=>void completeMission(m)} disabled={busy===m.id}>Mark my contribution</button>}</article>)}
+              {missions.length===0?<p className="member-empty small">No missions yet. The group owner can add the first challenge.</p>:missions.map(m=><article className="group-mission-card" key={m.id}><strong>{m.title}</strong><p>{m.description}</p><small>Team progress: {missionCounts[m.id]??0} / {m.goal_count} contributions</small><div className="group-mission-progress"><span style={{width:Math.min(100,((missionCounts[m.id]??0)/m.goal_count)*100)+"%"}}/></div>{completedMissionIds.includes(m.id)?<span className="group-status"><Check size={13}/> You contributed</span>:<button className="button-outline button-small" onClick={()=>void completeMission(m)} disabled={busy===m.id}>Mark my contribution</button>}</article>)}
             </section>
             <section className="group-tool-panel"><div className="group-tool-title"><ListChecks size={18}/><div><h4>Project workspaces</h4><p>Split an idea into small tasks and track progress.</p></div></div>
               {canManage&&<form className="group-tool-form" onSubmit={createProject}><input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} placeholder="Project name" maxLength={100} required/><textarea value={projectDescription} onChange={e=>setProjectDescription(e.target.value)} placeholder="What's the team building?" rows={2}/><button className="button-primary button-small" disabled={busy==="project"}><Plus size={14}/> Start project</button></form>}
