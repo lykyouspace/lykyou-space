@@ -1,0 +1,99 @@
+.space-music-player,
+.space-music-reopen {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  color: #f7f4ff;
+  border: 1px solid rgba(190, 171, 255, .28);
+  background: rgba(18, 20, 39, .97);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .48), 0 0 28px rgba(150, 121, 235, .12);
+  backdrop-filter: blur(16px);
+}
+.space-music-player {
+  width: min(340px, calc(100vw - 28px));
+  padding: 11px;
+  border-radius: 17px;
+}
+.space-music-player-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 10px;
+}
+.space-music-track {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.space-music-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #c8b8ff;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.space-music-track strong {
+  color: #fff;
+  font: 800 14px Poppins, sans-serif;
+}
+.space-music-track>span:last-child {
+  color: #a7a7c0;
+  font-size: 9px;
+}
+.space-music-close {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid rgba(197, 190, 255, .16);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .05);
+  color: #d9d2f4;
+}
+.space-music-player iframe {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: 10px;
+  background: #080a16;
+}
+.space-music-player-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 2px 0;
+  color: #9293ac;
+  font-size: 8px;
+  line-height: 1.4;
+}
+.space-music-player-footer a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #c7b6ff;
+}
+.space-music-reopen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 999px;
+  color: #e9e1ff;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.space-music-reopen svg { color: #c9b6ff; }
+.space-music-reopen:hover,
+.space-music-close:hover { border-color: rgba(199, 182, 255, .65); }
+@media (max-width: 640px) {
+  .space-music-player { right: 12px; bottom: 76px; width: min(330px, calc(100vw - 24px)); }
+  .space-music-reopen { right: 12px; bottom: 76px; }
+}
