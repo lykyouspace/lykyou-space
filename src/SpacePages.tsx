@@ -18,6 +18,7 @@ import { ProfileMediaImage, useProfileMediaUrl } from "./lib/profile-media";
 import { BookmarksPage, NotificationsPage, SettingsPage } from "./pages/MemberToolsPage";
 import MembersPage from "./pages/MembersPage";
 import GroupsPage from "./pages/GroupsPage";
+import GroupDetailPage from "./pages/GroupDetailPage";
 import ProfilePage from "./pages/ProfilePage";
 import MessagesPage from "./pages/MessagesPage";
 import MusicHubPage from "./pages/MusicHubPage";
@@ -104,7 +105,7 @@ function SpacePages() {
   const [postImage, setPostImage] = useState<File | null>(null);
   const [activeFilter, setActiveFilter] = useState("For you");
   const [notice, setNotice] = useState("");
-  const current = mainNav.find((item) => item.path === location.pathname) ?? { ...mainNav[0], label: location.pathname === "/magazine" ? "LYKYOU Magazine" : location.pathname === "/profile" ? "My profile" : location.pathname === "/messages" ? "Private Messages" : location.pathname === "/admin" ? "Admin HQ" : location.pathname.startsWith("/members/") ? "Member profile" : location.pathname === "/members" ? "Members" : location.pathname === "/groups" ? "Groups" : location.pathname === "/notifications" ? "Notifications" : location.pathname === "/bookmarks" ? "Saved posts" : location.pathname === "/settings" ? "Settings" : location.pathname === "/bias-corner" ? "Bias Corner" : location.pathname === "/fan-project-wall" ? "Fan Project Wall" : location.pathname === "/events-countdowns" ? "Events & Countdowns" : "Your space" };
+  const current = mainNav.find((item) => item.path === location.pathname) ?? { ...mainNav[0], label: location.pathname === "/magazine" ? "LYKYOU Magazine" : location.pathname === "/profile" ? "My profile" : location.pathname === "/messages" ? "Private Messages" : location.pathname === "/admin" ? "Admin HQ" : location.pathname.startsWith("/members/") ? "Member profile" : location.pathname === "/members" ? "Members" : location.pathname === "/groups" ? "Groups" : location.pathname.startsWith("/groups/") ? "Group space" : location.pathname === "/notifications" ? "Notifications" : location.pathname === "/bookmarks" ? "Saved posts" : location.pathname === "/settings" ? "Settings" : location.pathname === "/bias-corner" ? "Bias Corner" : location.pathname === "/fan-project-wall" ? "Fan Project Wall" : location.pathname === "/events-countdowns" ? "Events & Countdowns" : "Your space" };
   const [posts, setPosts] = useState<any[]>(configured ? [] : samplePosts);
   const [feedLoaded, setFeedLoaded] = useState(!configured);
   const [feedIsLive, setFeedIsLive] = useState(false);
@@ -380,10 +381,11 @@ function SpacePages() {
         {location.pathname === "/members" && <MembersPage/>}
         {location.pathname.startsWith("/members/") && <PublicMemberProfilePage username={decodeURIComponent(location.pathname.slice("/members/".length))}/>}
         {location.pathname === "/groups" && <GroupsPage/>}
+        {location.pathname.startsWith("/groups/") && <GroupDetailPage slug={decodeURIComponent(location.pathname.slice("/groups/".length))}/> }
         {location.pathname === "/notifications" && <NotificationsPage/>}
         {location.pathname === "/bookmarks" && <BookmarksPage/>}
         {location.pathname === "/settings" && <SettingsPage/>}
-        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine"].includes(location.pathname) && !location.pathname.startsWith("/members/") && <PlaceholderPage title={current.label} go={go}/>}
+        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && <PlaceholderPage title={current.label} go={go}/>}
       </main>
       <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span></footer>
     </div>
