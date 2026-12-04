@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, RefreshCw, Shield, ShieldCheck, UserPlus, Users, ClipboardList } from "lucide-react";
+import { KeyRound, RefreshCw, Shield, ShieldCheck, UserPlus, Users, ClipboardList, Database, HardDrive } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import { getProfileMediaPath } from "../lib/profile-media";
 
 type StaffRow = { user_id: string; role: string; active: boolean; username?: string; display_name?: string };
+
+function formatBytes(value: number) { if (!Number.isFinite(value) || value < 0) return "—"; if (value < 1024) return value + " B"; const units = ["KB","MB","GB","TB"]; let size = value / 1024; let unit = 0; while (size >= 1024 && unit < units.length - 1) { size /= 1024; unit++; } return size.toFixed(size >= 100 ? 0 : 1) + " " + units[unit]; }
 
 export default function AdminHQPage() {
   const navigate = useNavigate();
@@ -28,6 +30,9 @@ export default function AdminHQPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
+  const [resourceMetrics, setResourceMetrics] = useState<any>(null);
+  const [resourceLoading, setResourceLoading] = useState(false);
+  const [resourceError, setResourceError] = useState("");
 
   const refresh = useCallback(async () => {
     if (!supabase || !user || !isStaff) {
@@ -100,6 +105,18 @@ export default function AdminHQPage() {
   }, [user?.id, isStaff, isAdmin, isModerator, isOwner, selectedProject, selectedEvent]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  const refreshResourceMetrics = useCallback(async () => {
+    if (!supabase || !isOwner) return;
+    setResourceLoading(true);
+    setResourceError("");
+    const { data, error: metricsError } = await supabase.rpc("get_space_resource_metrics");
+    if (metricsError) setResourceError(metricsError.message);
+    else setResourceMetrics(data);
+    setResourceLoading(false);
+  }, [isOwner]);
+
+  useEffect(() => { if (isOwner) void refreshResourceMetrics(); }, [isOwner, refreshResourceMetrics]);
 
   async function assignRole() {
     setMessage("");
@@ -321,6 +338,17 @@ export default function AdminHQPage() {
         <div><KeyRound size={18}/><strong>{isOwner ? "Owner" : isAdmin ? "Admin" : "Staff"}</strong><span>Your access level</span></div>
         <div><Shield size={18}/><strong>{roles.length}</strong><span>Roles on your account</span></div>
       </div>
+      {isOwner && <div className="admin-hq-section admin-resource-monitor">
+        <div className="admin-section-heading"><div><h3>Supabase resource monitor</h3><p>Live database and file-storage snapshot. New Space features are designed to use database records and external media links instead of uploads.</p></div><button className="button-outline button-small" onClick={() => void refreshResourceMetrics()} disabled={resourceLoading}><RefreshCw size={14}/> Refresh usage</button></div>
+        {resourceLoading && !resourceMetrics ? <p className="admin-muted">Checking resource usage…</p> : null}
+        {resourceError && <p className="admin-muted">{resourceError}</p>}
+        {resourceMetrics && <div className="admin-resource-grid">
+          <article><div className="admin-resource-title"><Database size={17}/><strong>Database</strong></div><b>{formatBytes(Number(resourceMetrics.database_bytes))} <small>/ {formatBytes(Number(resourceMetrics.database_limit_bytes))}</small></b><div className="admin-resource-track"><span style={{width: Math.min(100, Number(resourceMetrics.database_bytes) / Number(resourceMetrics.database_limit_bytes) * 100) + "%"}}/></div><small>{(Number(resourceMetrics.database_bytes) / Number(resourceMetrics.database_limit_bytes) * 100).toFixed(2)}% of the Free database allowance</small></article>
+          <article><div className="admin-resource-title"><HardDrive size={17}/><strong>File Storage</strong></div><b>{formatBytes(Number(resourceMetrics.storage_bytes))} <small>/ {formatBytes(Number(resourceMetrics.storage_limit_bytes))}</small></b><div className="admin-resource-track"><span style={{width: Math.min(100, Number(resourceMetrics.storage_bytes) / Number(resourceMetrics.storage_limit_bytes) * 100) + "%"}}/></div><small>{Number(resourceMetrics.storage_objects)} stored file(s) · {(Number(resourceMetrics.storage_bytes) / Number(resourceMetrics.storage_limit_bytes) * 100).toFixed(3)}% of the Free storage allowance</small></article>
+          <div className="admin-resource-buckets"><strong>Storage by bucket</strong>{(resourceMetrics.storage_by_bucket ?? []).length ? resourceMetrics.storage_by_bucket.map((bucket:any)=><span key={bucket.bucket}>{bucket.bucket} · {bucket.objects} file(s) · {formatBytes(Number(bucket.bytes))}</span>) : <span>No stored files found.</span>}</div>
+        </div>}
+        <p className="admin-resource-footnote">This monitor measures PostgreSQL database size and stored object sizes. Bandwidth, monthly active users and Edge Function usage are not available from this database snapshot; check those in Supabase Usage.</p>
+      </div>}
       {error && <div className="auth-message error" role="alert">{error}</div>}
       {message && <div className="auth-message success" role="status">{message}</div>}
       <div className="admin-hq-section">
