@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
-  ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, Headphones,
+  ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, Headphones,
   CircleHelp, Flame, Gamepad2, Heart, Home, Menu, MessageCircle,
   MoreHorizontal, Plus, Search, Settings, Shield, Sparkles, Star, Trophy,
   Users, X, Zap, Bookmark, Music2, Megaphone, FolderHeart, Globe2, Send,
@@ -21,6 +21,7 @@ import GroupsPage from "./pages/GroupsPage";
 import ProfilePage from "./pages/ProfilePage";
 import MessagesPage from "./pages/MessagesPage";
 import MusicHubPage from "./pages/MusicHubPage";
+import MagazinePage from "./pages/MagazinePage";
 import FandomLabPage from "./pages/FandomLabPage";
 import SpaceMusicPlayer from "./components/SpaceMusicPlayer";
 import { supabase } from "./lib/supabase";
@@ -37,6 +38,7 @@ const mainNav: NavItem[] = [
   { label: "Fandom Hub", path: "/fandom-hub", icon: Heart, description: "Projects, campaigns and fandom activities" },
   { label: "LYKN", path: "/lykn-universe", icon: Globe2, description: "Meet the group and members" },
   { label: "LYKN Archive", path: "/lykn-archive", icon: Music2, description: "Songs, videos, discography and milestones" },
+  { label: "LYKYOU Magazine", path: "/magazine", icon: BookOpen, description: "Read the community digital magazine" },
   { label: "Music Library", path: "/music-library", icon: Headphones, description: "Listen, discover and vote in weekly charts" },
   { label: "Fandom Lab", path: "/fandom-lab", icon: Sparkles, description: "Interactive fandom tools and experiences" },
   { label: "LYKN Updates", path: "/updates", icon: Megaphone, description: "Fanclub updates and schedules" },
@@ -102,7 +104,7 @@ function SpacePages() {
   const [postImage, setPostImage] = useState<File | null>(null);
   const [activeFilter, setActiveFilter] = useState("For you");
   const [notice, setNotice] = useState("");
-  const current = mainNav.find((item) => item.path === location.pathname) ?? { ...mainNav[0], label: location.pathname === "/profile" ? "My profile" : location.pathname === "/messages" ? "Private Messages" : location.pathname === "/admin" ? "Admin HQ" : location.pathname.startsWith("/members/") ? "Member profile" : location.pathname === "/members" ? "Members" : location.pathname === "/groups" ? "Groups" : location.pathname === "/notifications" ? "Notifications" : location.pathname === "/bookmarks" ? "Saved posts" : location.pathname === "/settings" ? "Settings" : location.pathname === "/bias-corner" ? "Bias Corner" : location.pathname === "/fan-project-wall" ? "Fan Project Wall" : location.pathname === "/events-countdowns" ? "Events & Countdowns" : "Your space" };
+  const current = mainNav.find((item) => item.path === location.pathname) ?? { ...mainNav[0], label: location.pathname === "/magazine" ? "LYKYOU Magazine" : location.pathname === "/profile" ? "My profile" : location.pathname === "/messages" ? "Private Messages" : location.pathname === "/admin" ? "Admin HQ" : location.pathname.startsWith("/members/") ? "Member profile" : location.pathname === "/members" ? "Members" : location.pathname === "/groups" ? "Groups" : location.pathname === "/notifications" ? "Notifications" : location.pathname === "/bookmarks" ? "Saved posts" : location.pathname === "/settings" ? "Settings" : location.pathname === "/bias-corner" ? "Bias Corner" : location.pathname === "/fan-project-wall" ? "Fan Project Wall" : location.pathname === "/events-countdowns" ? "Events & Countdowns" : "Your space" };
   const [posts, setPosts] = useState<any[]>(configured ? [] : samplePosts);
   const [feedLoaded, setFeedLoaded] = useState(!configured);
   const [feedIsLive, setFeedIsLive] = useState(false);
@@ -369,6 +371,7 @@ function SpacePages() {
         {location.pathname === "/lykn-universe" && <UniversePage setNotice={setNotice}/> }
         {location.pathname === "/lykn-archive" && <UniversePage setNotice={setNotice} archive/> }
         {location.pathname === "/music-library" && <MusicHubPage/>}
+        {location.pathname === "/magazine" && <MagazinePage/>}
         {location.pathname === "/fandom-lab" && <FandomLabPage/>}
         {location.pathname === "/updates" && <UpdatesPage setNotice={setNotice}/> }
         {location.pathname === "/profile" && <ProfilePage/>}
@@ -380,7 +383,7 @@ function SpacePages() {
         {location.pathname === "/notifications" && <NotificationsPage/>}
         {location.pathname === "/bookmarks" && <BookmarksPage/>}
         {location.pathname === "/settings" && <SettingsPage/>}
-        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover"].includes(location.pathname) && !location.pathname.startsWith("/members/") && <PlaceholderPage title={current.label} go={go}/>}
+        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine"].includes(location.pathname) && !location.pathname.startsWith("/members/") && <PlaceholderPage title={current.label} go={go}/>}
       </main>
       <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span></footer>
     </div>
@@ -393,7 +396,7 @@ function SpacePages() {
       <div className="rail-disclaimer"><Shield size={14}/> Fan-run · Independent · Unofficial</div>
     </aside>
     <MobileBar go={go} current={location.pathname} moreOpen={moreOpen} setMoreOpen={setMoreOpen}/>
-    {moreOpen && <><button className="more-scrim" aria-label="Close more navigation" onClick={() => setMoreOpen(false)}/><div className="more-drawer" id="mobile-more-drawer" role="dialog" aria-label="More navigation"><div className="drawer-head"><strong>More in your universe</strong><button className="icon-button" aria-label="Close more navigation" onClick={() => setMoreOpen(false)}><X size={18}/></button></div><button onClick={() => go("/discover")}><Search size={18}/> Discover <ArrowRight size={15}/></button><button onClick={() => go("/bias-corner")}><Heart size={18}/> Bias Corner <ArrowRight size={15}/></button><button onClick={() => go("/fan-project-wall")}><FolderHeart size={18}/> Fan Project Wall <ArrowRight size={15}/></button><button onClick={() => go("/events-countdowns")}><CalendarDays size={18}/> Events & Meetups <ArrowRight size={15}/></button><button onClick={() => go("/fandom-hub")}><Sparkles size={18}/> Fandom Hub <ArrowRight size={15}/></button><button onClick={() => go("/lykn-archive")}><Music2 size={18}/> LYKN Archive <ArrowRight size={15}/></button><button onClick={() => go("/fandom-lab")}><Gamepad2 size={18}/> Fandom Lab <ArrowRight size={15}/></button><button onClick={() => go("/updates")}><Megaphone size={18}/> LYKN Updates <ArrowRight size={15}/></button><button onClick={() => go("/groups")}><Users size={18}/> My Groups <ArrowRight size={15}/></button><button onClick={() => go(user ? "/members" : "/login")}><Heart size={18}/> My Friends <ArrowRight size={15}/></button><button onClick={() => go(user ? "/messages" : "/login")}><MessageCircle size={18}/> Private Messages <ArrowRight size={15}/></button><button onClick={() => go(user ? "/profile" : "/login")}><Users size={18}/> My Profile <ArrowRight size={15}/></button><button onClick={() => go(user ? "/beta-zone" : "/login")}><Sparkles size={18}/> Beta Testing Zone <ArrowRight size={15}/></button><button onClick={() => go(user ? "/bookmarks" : "/login")}><Bookmark size={18}/> Bookmarks <ArrowRight size={15}/></button><button onClick={() => go(user ? "/notifications" : "/login")}><Bell size={18}/> Notifications <ArrowRight size={15}/></button><button onClick={() => go(user ? "/settings" : "/login")}><Settings size={18}/> Settings <ArrowRight size={15}/></button>{isStaff&&<button onClick={()=>go("/admin")}><Shield size={18}/> Admin HQ <ArrowRight size={15}/></button>}{user ? <button onClick={async () => { await signOut(); setNotice("You have signed out."); go("/"); }}><Users size={18}/> Sign out</button> : <button onClick={() => go("/login")}><Users size={18}/> Sign in / Join</button>}<p>Every Space section is reachable from here.</p></div></>}
+    {moreOpen && <><button className="more-scrim" aria-label="Close more navigation" onClick={() => setMoreOpen(false)}/><div className="more-drawer" id="mobile-more-drawer" role="dialog" aria-label="More navigation"><div className="drawer-head"><strong>More in your universe</strong><button className="icon-button" aria-label="Close more navigation" onClick={() => setMoreOpen(false)}><X size={18}/></button></div><button onClick={() => go("/discover")}><Search size={18}/> Discover <ArrowRight size={15}/></button><button onClick={() => go("/bias-corner")}><Heart size={18}/> Bias Corner <ArrowRight size={15}/></button><button onClick={() => go("/fan-project-wall")}><FolderHeart size={18}/> Fan Project Wall <ArrowRight size={15}/></button><button onClick={() => go("/events-countdowns")}><CalendarDays size={18}/> Events & Meetups <ArrowRight size={15}/></button><button onClick={() => go("/fandom-hub")}><Sparkles size={18}/> Fandom Hub <ArrowRight size={15}/></button><button onClick={() => go("/lykn-archive")}><Music2 size={18}/> LYKN Archive <ArrowRight size={15}/></button><button onClick={() => go("/magazine")}><BookOpen size={18}/> LYKYOU Magazine <ArrowRight size={15}/></button><button onClick={() => go("/fandom-lab")}><Gamepad2 size={18}/> Fandom Lab <ArrowRight size={15}/></button><button onClick={() => go("/updates")}><Megaphone size={18}/> LYKN Updates <ArrowRight size={15}/></button><button onClick={() => go("/groups")}><Users size={18}/> My Groups <ArrowRight size={15}/></button><button onClick={() => go(user ? "/members" : "/login")}><Heart size={18}/> My Friends <ArrowRight size={15}/></button><button onClick={() => go(user ? "/messages" : "/login")}><MessageCircle size={18}/> Private Messages <ArrowRight size={15}/></button><button onClick={() => go(user ? "/profile" : "/login")}><Users size={18}/> My Profile <ArrowRight size={15}/></button><button onClick={() => go(user ? "/beta-zone" : "/login")}><Sparkles size={18}/> Beta Testing Zone <ArrowRight size={15}/></button><button onClick={() => go(user ? "/bookmarks" : "/login")}><Bookmark size={18}/> Bookmarks <ArrowRight size={15}/></button><button onClick={() => go(user ? "/notifications" : "/login")}><Bell size={18}/> Notifications <ArrowRight size={15}/></button><button onClick={() => go(user ? "/settings" : "/login")}><Settings size={18}/> Settings <ArrowRight size={15}/></button>{isStaff&&<button onClick={()=>go("/admin")}><Shield size={18}/> Admin HQ <ArrowRight size={15}/></button>}{user ? <button onClick={async () => { await signOut(); setNotice("You have signed out."); go("/"); }}><Users size={18}/> Sign out</button> : <button onClick={() => go("/login")}><Users size={18}/> Sign in / Join</button>}<p>Every Space section is reachable from here.</p></div></>}
     <SpaceMusicPlayer />
   </div>;
 }
