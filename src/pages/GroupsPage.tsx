@@ -169,7 +169,7 @@ export default function GroupsPage() {
     if(e)setError(e.message);else{setTaskDrafts(v=>({...v,[project.id]:""}));await loadWorkspace(selectedGroup!);}
     setBusy("");
   }
-  async function updateTask(task:Task,project:Project){
+  async function updateTask(task:Task){
     if(!supabase)return;const next=task.status==="todo"?"in_progress":task.status==="in_progress"?"done":"todo";
     setBusy(task.id);const {error:e}=await supabase.from("group_project_tasks").update({status:next}).eq("id",task.id);
     if(e)setError(e.message);else await loadWorkspace(selectedGroup!);setBusy("");
@@ -215,7 +215,7 @@ export default function GroupsPage() {
             </section>
             <section className="group-tool-panel"><div className="group-tool-title"><ListChecks size={18}/><div><h4>Project workspaces</h4><p>Split an idea into small tasks and track progress.</p></div></div>
               {canManage&&<form className="group-tool-form" onSubmit={createProject}><input value={projectTitle} onChange={e=>setProjectTitle(e.target.value)} placeholder="Project name" maxLength={100} required/><textarea value={projectDescription} onChange={e=>setProjectDescription(e.target.value)} placeholder="What's the team building?" rows={2}/><button className="button-primary button-small" disabled={busy==="project"}><Plus size={14}/> Start project</button></form>}
-              {projects.length===0?<p className="member-empty small">No projects yet. Start one when your group is ready to build something.</p>:projects.map(p=><article className="group-project-card" key={p.id}><strong>{p.title}</strong><p>{p.description}</p><div className="group-task-list">{(tasks[p.id]??[]).map(t=><button key={t.id} className={`group-task-row task-${t.status}`} onClick={()=>void updateTask(t,p)} disabled={busy===t.id}><span>{t.status==="done"?"✓":t.status==="in_progress"?"◷":"○"}</span>{t.title}<small>{t.status.replace("_"," ")}</small></button>)}</div>{canManage&&<div className="group-add-task"><input value={taskDrafts[p.id]??""} onChange={e=>setTaskDrafts(v=>({...v,[p.id]:e.target.value}))} placeholder="Add a task" maxLength={120}/><button onClick={()=>void addTask(p)} disabled={busy===p.id}><Plus size={15}/></button></div>}</article>)}
+              {projects.length===0?<p className="member-empty small">No projects yet. Start one when your group is ready to build something.</p>:projects.map(p=><article className="group-project-card" key={p.id}><strong>{p.title}</strong><p>{p.description}</p><div className="group-task-list">{(tasks[p.id]??[]).map(t=><button key={t.id} className={`group-task-row task-${t.status}`} onClick={()=>void updateTask(t)} disabled={busy===t.id}><span>{t.status==="done"?"✓":t.status==="in_progress"?"◷":"○"}</span>{t.title}<small>{t.status.replace("_"," ")}</small></button>)}</div>{canManage&&<div className="group-add-task"><input value={taskDrafts[p.id]??""} onChange={e=>setTaskDrafts(v=>({...v,[p.id]:e.target.value}))} placeholder="Add a task" maxLength={120}/><button onClick={()=>void addTask(p)} disabled={busy===p.id}><Plus size={15}/></button></div>}</article>)}
             </section>
           </div>
         </section>}
