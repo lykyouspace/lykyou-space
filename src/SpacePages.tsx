@@ -401,7 +401,7 @@ function SpacePages() {
   </div>;
 }
 function MobileBar({ go, current, moreOpen, setMoreOpen }: { go: (path: string) => void; current: string; moreOpen: boolean; setMoreOpen: (v: boolean) => void }) {
-  const visible = [mainNav[0], mainNav[1], mainNav[3], mainNav[8], mainNav[10]];
+  const visible = mainNav.filter((item) => ["/", "/community", "/fun-zone", "/lykn-universe", "/music-library"].includes(item.path));
   return <nav className="mobile-bar" aria-label="Mobile navigation">{visible.map((item) => <button key={item.path} className={current === item.path || current.startsWith(item.path + "/") ? "selected" : ""} aria-current={current === item.path ? "page" : undefined} onClick={() => go(item.path)}><item.icon size={20}/><span>{item.label === "LYKN" ? "LYKN" : item.label === "Music Library" ? "Music" : item.label}</span></button>)}<button className={moreOpen ? "selected" : ""} aria-expanded={moreOpen} aria-controls="mobile-more-drawer" onClick={() => setMoreOpen(!moreOpen)}><MoreHorizontal size={20}/><span>More</span></button></nav>;
 }
 function HomePage({ go, posts, liked, toggleLike, bookmarked, toggleBookmark, draft, setDraft, submitPost, postType, setPostType, postImage, setPostImage }: any) {
