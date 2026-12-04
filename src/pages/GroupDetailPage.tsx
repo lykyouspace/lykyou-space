@@ -24,7 +24,7 @@ export default function GroupDetailPage({slug}:{slug:string}){
  const {user}=useAuth(); const {isModerator}=useStaffRole(); const navigate=useNavigate();
  const [group,setGroup]=useState<Group|null>(null); const [status,setStatus]=useState(""); const [members,setMembers]=useState<any[]>([]);
  const [quests,setQuests]=useState<Quest[]>([]); const [questions,setQuestions]=useState<Question[]>([]); const [completions,setCompletions]=useState<any[]>([]);
- const [campaigns,setCampaigns]=useState<Campaign[]>([]); const [sessions,setSessions]=useState<Session[]>([]); const [checkins,setCheckins]=useState<string[]>([]); const [checkinCounts,setCheckinCounts]=useState<Record<string,number>>({});
+ const [campaigns,setCampaigns]=useState<Campaign[]>([]); const [sessions,setSessions]=useState<Session[]>([]); const [checkins,setCheckins]=useState<string[]>([]); const [checkinCounts,setCheckinCounts]=useState<Record<string,number>>({}); const [checkinCounts,setCheckinCounts]=useState<Record<string,number>>({});
  const [announcements,setAnnouncements]=useState<any[]>([]); const [activeTab,setActiveTab]=useState("overview"); const [platform,setPlatform]=useState("youtube");
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(""); const [error,setError]=useState(""); const [notice,setNotice]=useState("");
  const [answers,setAnswers]=useState<Record<string,number>>({}); const [quizResults,setQuizResults]=useState<Record<string,any>>({});
@@ -55,7 +55,7 @@ export default function GroupDetailPage({slug}:{slug:string}){
   if(isStreaming){
    const {data:cs}=await supabase.from("group_streaming_campaigns").select("id,title,description,focus,starts_at,ends_at,status,official_links").eq("group_id",g.id).order("created_at",{ascending:false});const cr=(cs??[]) as Campaign[];setCampaigns(cr);
    if(cr.length){const {data:ss}=await supabase.from("group_streaming_sessions").select("id,campaign_id,title,starts_at,ends_at,instructions,platform_links").in("campaign_id",cr.map(x=>x.id)).order("starts_at",{ascending:true});const sr=(ss??[]) as Session[];setSessions(sr);if(sr.length){const {data:ci}=await supabase.from("group_streaming_checkins").select("session_id,user_id").in("session_id",sr.map(x=>x.id));const counts:Record<string,number>={};(ci??[]).forEach((x:any)=>counts[x.session_id]=(counts[x.session_id]??0)+1);setCheckinCounts(counts);if(user)setCheckins((ci??[]).filter((x:any)=>x.user_id===user.id).map((x:any)=>x.session_id));}}
-   else {setSessions([]);setCheckins([]);}
+   else {setSessions([]);setCheckins([]);setCheckinCounts({});}
   }
   setLoading(false);
  },[slug,user?.id,isStreaming]);
