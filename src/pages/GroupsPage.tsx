@@ -2,13 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ChevronRight, FolderPlus, Users } from "lucide-react";
-import { useAuth, useStaffRole } from "../lib/auth";
+import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 
 type Group = { id:string; name:string; slug:string; description:string; group_type:string; visibility:string; created_by:string };
 
 export default function GroupsPage(){
- const {user,configured}=useAuth(); const {isModerator}=useStaffRole(); const navigate=useNavigate();
+ const {user,configured}=useAuth(); const navigate=useNavigate();
  const [groups,setGroups]=useState<Group[]>([]); const [memberships,setMemberships]=useState<Record<string,string>>({});
  const [name,setName]=useState(""); const [description,setDescription]=useState(""); const [groupType,setGroupType]=useState("general");
  const [busy,setBusy]=useState(""); const [loading,setLoading]=useState(true); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [filter,setFilter]=useState("all");
