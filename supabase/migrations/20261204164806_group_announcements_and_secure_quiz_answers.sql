@@ -1,3 +1,4 @@
+alter table public.group_quest_bank add column if not exists cadence text not null default 'daily' check(cadence in ('daily','weekly'));
 create table if not exists public.group_announcements(
  id uuid primary key default gen_random_uuid(), group_id uuid not null references public.groups(id) on delete cascade,
  title text not null check(char_length(btrim(title)) between 3 and 120), body text not null default '' check(char_length(body)<=3000),
