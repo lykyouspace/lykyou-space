@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, Crown, ExternalLink, Flame, Link2, ListChecks, Megaphone, PlayCircle, Plus, Radio, Send, ShieldCheck, Target, Trophy, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronRight, Crown, ExternalLink, Flame, Megaphone, Plus, ShieldCheck, Users } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 
@@ -24,7 +24,7 @@ export default function GroupDetailPage({slug}:{slug:string}){
  const {user}=useAuth(); const {isModerator}=useStaffRole(); const navigate=useNavigate();
  const [group,setGroup]=useState<Group|null>(null); const [status,setStatus]=useState(""); const [members,setMembers]=useState<any[]>([]);
  const [quests,setQuests]=useState<Quest[]>([]); const [questions,setQuestions]=useState<Question[]>([]); const [completions,setCompletions]=useState<any[]>([]);
- const [campaigns,setCampaigns]=useState<Campaign[]>([]); const [sessions,setSessions]=useState<Session[]>([]); const [checkins,setCheckins]=useState<string[]>([]);
+ const [campaigns,setCampaigns]=useState<Campaign[]>([]); const [sessions,setSessions]=useState<Session[]>([]); const [checkins,setCheckins]=useState<string[]>([]); const [checkinCounts,setCheckinCounts]=useState<Record<string,number>>({});
  const [announcements,setAnnouncements]=useState<any[]>([]); const [activeTab,setActiveTab]=useState("overview"); const [platform,setPlatform]=useState("youtube");
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(""); const [error,setError]=useState(""); const [notice,setNotice]=useState("");
  const [answers,setAnswers]=useState<Record<string,number>>({}); const [quizResults,setQuizResults]=useState<Record<string,any>>({});
@@ -49,7 +49,7 @@ export default function GroupDetailPage({slug}:{slug:string}){
    const qids=qrows.filter(x=>x.quest_kind==="quiz").map(x=>x.id);
    if(qids.length){const {data:qs}=await supabase.from("group_quest_questions").select("id,quest_id,prompt,options,explanation,display_order").in("quest_id",qids).order("display_order");setQuestions((qs??[]) as Question[]);}
    else setQuestions([]);
-   if(qids.length){const {data:c}=await supabase.from("group_quest_completions").select("quest_id,question_id,user_id,completion_date,is_correct,xp_awarded").in("quest_id",qids);setCompletions(c??[]);}else setCompletions([]);
+   if(qrows.length){const {data:c}=await supabase.from("group_quest_completions").select("quest_id,question_id,user_id,completion_date,is_correct,xp_awarded").in("quest_id",qrows.map(x=>x.id));setCompletions(c??[]);}else setCompletions([]);
   }
   const {data:a}=await supabase.from("group_announcements").select("id,title,body,created_at,created_by").eq("group_id",g.id).order("created_at",{ascending:false});setAnnouncements(a??[]);
   if(isStreaming){
@@ -65,7 +65,8 @@ export default function GroupDetailPage({slug}:{slug:string}){
  const dailyQuiz=dailyQuests.filter(q=>q.quest_kind==="quiz"); const dailyParticipations=dailyQuests.filter(q=>q.quest_kind==="participation");
  const dayIndex=Math.floor(Date.now()/86400000); const chosenQuiz=dailyQuiz.length?dailyQuiz[dayIndex%dailyQuiz.length]:null;
  const chosenQuestion=chosenQuiz?questions.filter(q=>q.quest_id===chosenQuiz.id)[dayIndex%Math.max(1,questions.filter(q=>q.quest_id===chosenQuiz.id).length)]:null;
- const doneFor=(q:Quest)=>completions.some(c=>c.quest_id===q.id&&c.user_id===user?.id&&(q.cadence==="weekly"?c.completion_date===localDate||new Date(c.completion_date+"T12:00:00").getDay()===1:c.completion_date===localDate));
+ const today=new Date(localDate+"T12:00:00"); const weekStart=new Date(today); weekStart.setDate(today.getDate()-((today.getDay()+6)%7)); const weekStartLabel=weekStart.toLocaleDateString("en-CA");
+ const doneFor=(q:Quest)=>completions.some(c=>c.quest_id===q.id&&c.user_id===user?.id&&(q.cadence==="weekly"?c.completion_date===weekStartLabel:c.completion_date===localDate));
  const xpTotal=completions.filter(c=>c.user_id===user?.id).reduce((n,c)=>n+(c.xp_awarded??0),0);
  const leaderboard=useMemo(()=>{const map=new Map<string,number>();completions.forEach(c=>map.set(c.user_id,(map.get(c.user_id)??0)+(c.xp_awarded??0)));return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);},[completions]);
  async function join(){if(!user){navigate("/login");return;}if(!supabase||!group)return;setBusy("join");const {error:e}=await supabase.from("group_members").insert({group_id:group.id,user_id:user.id,status:"pending",member_role:"member"});if(e)setError(e.code==="23505"?"You already have a request or membership.":e.message);else{setNotice("Join request sent. The group owner will review it.");setStatus("pending");}setBusy("");}
