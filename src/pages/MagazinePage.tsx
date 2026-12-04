@@ -87,7 +87,7 @@ export default function MagazinePage() {
   useEffect(() => { void loadIssues(); }, [loadIssues]);
 
   const visibleIssues = useMemo(() => {
-    const allowed = issues.filter((issue) => isAdmin || issue.status === "published");
+    const allowed = issues.filter((issue) => isAdmin || issue.status !== "draft");
     const query = search.trim().toLowerCase();
     if (!query) return allowed;
     return allowed.filter((issue) => [issue.issue_number, issue.title, issue.subtitle, issue.description]
@@ -176,7 +176,7 @@ export default function MagazinePage() {
         {issue.cover_url
           ? <img className="magazine-cover" src={issue.cover_url} alt={`${issue.issue_number} cover`} loading="lazy"/>
           : <span className="magazine-cover magazine-cover-placeholder"><span>LYKYOU</span><strong>MAGAZINE</strong><i>✦</i><small>{issue.issue_number}</small></span>}
-        {issue.status !== "published" && isAdmin && <span className={`magazine-status status-${issue.status}`}>{issue.status}</span>}
+        {issue.status !== "published" && (isAdmin || issue.status === "archived") && <span className={`magazine-status status-${issue.status}`}>{issue.status}</span>}
       </button>
       <div className="magazine-card-copy">
         <span className="magazine-issue-kicker">{issue.issue_number}</span>
