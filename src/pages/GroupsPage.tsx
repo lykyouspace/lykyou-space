@@ -68,6 +68,10 @@ export default function GroupsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (selectedGroup) document.getElementById("group-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selectedGroup?.id]);
+
   const loadWorkspace = useCallback(async (group: Group) => {
     if (!supabase) return;
     setSelectedGroup(group);
@@ -202,7 +206,7 @@ export default function GroupsPage() {
         <div className="groups-section-heading"><div><span className="eyebrow">FIND YOUR TEAM</span><h3>Explore groups</h3><p>Join a group to unlock its missions and project workspace.</p></div></div>
         <div className="groups-category-tabs" role="tablist" aria-label="Filter groups">{[["all","All groups"],["projects","Project teams"],["campaigns","Campaign squads"],["local","Local groups"]].map(([v,l])=><button key={v} type="button" className={activeCategory===v?"active":""} onClick={()=>setActiveCategory(v)}>{l}</button>)}</div>
         {loading?<div className="member-empty">Loading groups…</div>:!configured?<div className="member-empty">Groups will appear when the database is connected.</div>:visibleGroups.length===0?<div className="groups-empty-state"><span>✦</span><h3>No groups here yet</h3><p>Create the first one and invite other LYKYOUs to join.</p></div>:<div className="groups-grid">{visibleGroups.map(group=>{const status=memberships[group.id];return <article className="group-card group-card-clickable" key={group.id} role="button" tabIndex={0} aria-label={`${status==="active"?"Open":"View"} ${group.name}`} onClick={()=>{if(status==="active")void loadWorkspace(group);else if(status==="pending")setMessage(`Your request to join ${group.name} is awaiting approval.`);else void join(group);}} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();if(status==="active")void loadWorkspace(group);else if(status==="pending")setMessage(`Your request to join ${group.name} is awaiting approval.`);else void join(group);}}}><div className="group-card-top"><span>{group.group_type.replace("_"," ")}</span><Users size={18}/></div><h3>{group.name}</h3><p>{group.description||"A team space for LYKYOUs to make things happen."}</p><div className="group-card-bottom">{status==="active"?<><span className="group-status"><Check size={13}/> Joined</span><button className="button-outline button-small" onClick={event=>{event.stopPropagation();void loadWorkspace(group);}}>Open workspace <ChevronRight size={14}/></button></>:status==="pending"?<span className="group-status pending">Request pending</span>:<button className="button-outline button-small" onClick={event=>{event.stopPropagation();void join(group);}} disabled={busy===group.id}>{busy===group.id?"Sending…":"Request to join"}</button>}</div></article>})}</div>}
-        {selectedGroup&&<section className="group-workspace">
+        {selectedGroup&&<section className="group-workspace" id="group-workspace">
           <div className="group-workspace-head"><div><span className="eyebrow">TEAM WORKSPACE</span><h3>{selectedGroup.name}</h3><p>{selectedGroup.description}</p></div><button className="button-outline button-small" onClick={()=>setSelectedGroup(null)}>Close workspace</button></div>
           <div className="group-workspace-columns">
             <section className="group-tool-panel"><div className="group-tool-title"><Target size={18}/><div><h4>Shared missions</h4><p>Every member's contribution moves the team forward.</p></div></div>
