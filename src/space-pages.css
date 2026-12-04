@@ -4284,3 +4284,5 @@ body { min-width: 320px; overflow-x: hidden; }
 
 .groups-collab-page .group-mission-progress{height:6px;border-radius:99px;overflow:hidden;background:rgba(196,181,253,.13)}
 .groups-collab-page .group-mission-progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#7dd3fc);transition:width .2s ease}
+
+.groups-collab-page .group-card-clickable{cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}.groups-collab-page .group-card-clickable:hover,.groups-collab-page .group-card-clickable:focus-visible{transform:translateY(-2px);border-color:rgba(196,181,253,.55);box-shadow:0 10px 28px rgba(0,0,0,.18);outline:none}.groups-collab-page .group-card-clickable:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
