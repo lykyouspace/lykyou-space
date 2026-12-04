@@ -41,7 +41,6 @@ create table if not exists public.group_streaming_checkins (
  user_id uuid not null references auth.users(id) on delete cascade, checked_in_at timestamptz not null default now(),
  unique(session_id,user_id)
 );
-alter table public.group_quest_bank add column if not exists cadence text not null default 'daily' check(cadence in ('daily','weekly'));
 create index if not exists group_quest_bank_active_idx on public.group_quest_bank(is_active,group_id);
 create index if not exists group_quest_questions_quest_idx on public.group_quest_questions(quest_id,display_order);
 create index if not exists group_quest_completions_daily_idx on public.group_quest_completions(user_id,completion_date);
