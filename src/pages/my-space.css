@@ -52,3 +52,9 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .collectible-status-buttons button{min-height:29px;font-size:9px}
 @media(max-width:900px){.collectible-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.collectible-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collectible-copy{padding:8px}.collectible-copy h3{font-size:10px}.collectible-copy p{font-size:9px}.collectible-status-buttons button{font-size:8px;padding:4px 2px}.collectible-image-gallery{gap:4px;padding:6px 6px 0}.collectible-source{font-size:7px}}
+
+/* Product images are display-only: no outbound product navigation. */
+.collectible-image-frame{aspect-ratio:4/3;min-width:0;overflow:hidden;display:grid;place-items:center;position:relative;border-radius:9px;background:#202039}
+.collectible-image-frame img{width:100%;height:100%;object-fit:contain;display:block}
+.collectible-image-frame.image-unavailable{background:linear-gradient(145deg,#242d49,#202039);color:#b9b1d8;font-size:10px;text-align:center;padding:8px}
+.collectible-image-frame.image-unavailable .collectible-image-fallback{display:block;position:static}
