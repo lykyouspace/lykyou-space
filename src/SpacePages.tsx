@@ -103,7 +103,7 @@ function SpacePages() {
     const term = search.trim();
     if (!term) { go("/discover"); return; }
     const key = term.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const member = ["william","lego","nut","hong","tui"].find((name) => key === name || key.includes(" "+name+" "));
+    const member = ["william","lego","nut","hong","tui"].find((name) => key.split(" ").includes(name));
     if (member) { go("/lykn-universe?member="+member.toUpperCase()); return; }
     const commands: [RegExp,string][] = [
       [/^(my )?(lykyou )?space$|^journal$|^my journal$|^collectibles$|^collection$/, "/my-space"],
@@ -119,7 +119,8 @@ function SpacePages() {
     ];
     const match = commands.find(([pattern]) => pattern.test(key));
     if (match) { go(match[1]); return; }
-    go("/discover?search="+encodeURIComponent(term));
+    if (term.startsWith("@")) go("/discover?search="+encodeURIComponent(term.slice(1)));
+    else go("/community");
   };
   useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
@@ -389,7 +390,7 @@ function SpacePages() {
         <button className="icon-button mobile-menu" aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(value => !value)}><Menu size={21}/></button>
         <div className="breadcrumb"><span>LYKYOU SPACE</span><ChevronRight size={14}/><strong>{current.label}</strong></div>
         <div className="topbar-actions">
-          <form className="search-box" role="search" onSubmit={(event)=>{event.preventDefault();runCommandSearch();}}><Search size={17}/><input value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e)=>{if(e.key==="Escape")setSearch("");}} placeholder="Search members, pages, posts…" aria-label="Search members, pages and posts"/><kbd>⌘ K</kbd><button type="submit" aria-label="Run search"><ArrowRight size={14}/></button></form>
+          <form className="search-box" role="search" onSubmit={(event)=>{event.preventDefault();runCommandSearch();}}><Search size={17}/><input value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e)=>{if(e.key==="Escape")setSearch("");}} placeholder="Search pages, members or posts…" aria-label="Search pages, members or posts"/><kbd>⌘ K</kbd><button type="submit" aria-label="Run search"><ArrowRight size={14}/></button></form>
           <button className="icon-button notification-button" aria-label={unreadNotificationCount > 0 ? `Notifications, ${unreadNotificationCount} unread` : "Notifications"} onClick={() => go(user ? "/notifications" : "/login")}><Bell size={19}/>{unreadNotificationCount > 0 && <span aria-hidden="true"/>}</button>
           <button className="profile-chip" onClick={() => go(user ? "/profile" : "/login")}><Avatar initials={(currentProfile?.display_name ?? user?.user_metadata?.display_name ?? "Y").slice(0,1).toUpperCase()} tone="mint" size="sm" src={currentProfile?.avatar_url ?? undefined}/><span>{currentProfile?.display_name ?? user?.user_metadata?.display_name ?? "Guest"}</span><ChevronDown size={14}/></button>
         </div>
