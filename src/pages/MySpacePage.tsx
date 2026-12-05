@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { useAuth } from "../lib/auth";
 import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
 import "./my-space.css";
 
@@ -58,13 +59,16 @@ const themes = [
   { id: "daylight", name: "Daylight", description: "A brighter, softer reading mode" },
 ];
 const storageKey = "lykyou-space-my-space-v1";
-function readSaved() {
-  try { return JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { return {}; }
+function readSaved(key: string) {
+  try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; }
 }
-function writeSaved(value: any) {
-  try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch { /* Browser storage may be unavailable. */ }
+function writeSaved(key: string, value: any) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Browser storage may be unavailable. */ }
 }
 export default function MySpacePage() {
+  const { user } = useAuth();
+  const storageKey = "lykyou-space-my-space-v1:" + (user?.id || "guest");
+  const [loadedKey, setLoadedKey] = useState("");
   const [tab, setTab] = useState<Tab>(() => { const requested = new URLSearchParams(window.location.search).get("tab"); return ["journal","collection","collectibles","streaming","time","themes"].includes(requested || "") ? requested as Tab : "journal"; });
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalText, setJournalText] = useState("");
@@ -81,20 +85,21 @@ export default function MySpacePage() {
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [searchCollectibles, setSearchCollectibles] = useState("");
   useEffect(() => {
-    const saved = readSaved();
+    const saved = readSaved(storageKey);
     setJournal(saved.journal || []);
     setCollection(saved.collection || []);
     setItemStatus(saved.itemStatus || {});
     setTheme(saved.theme || "galaxy");
-    if (!localStorage.getItem("lykyou-space-tour-seen-v1")) setTourStep(0);
+    try { if (!localStorage.getItem("lykyou-space-tour-seen-v1:" + storageKey)) setTourStep(0); } catch { setTourStep(null); }
+    setLoadedKey(storageKey);
     const syncInstallPrompt = () => setInstallPrompt((window as any).__lykyouInstallPrompt || null);
     syncInstallPrompt();
     const handleInstalled = () => { setInstallPrompt(null); setInstallMessage("LYKYOU Space has been installed on this device."); };
     window.addEventListener("lykyou-install-available", syncInstallPrompt);
     window.addEventListener("lykyou-installed", handleInstalled);
     return () => { window.removeEventListener("lykyou-install-available", syncInstallPrompt); window.removeEventListener("lykyou-installed", handleInstalled); };
-  }, []);
-  useEffect(() => { writeSaved({ journal, collection, itemStatus, theme }); }, [journal, collection, itemStatus, theme]);
+  }, [storageKey]);
+  useEffect(() => { if (loadedKey === storageKey) writeSaved(storageKey, { journal, collection, itemStatus, theme }); }, [storageKey, loadedKey, journal, collection, itemStatus, theme]);
   useEffect(() => {
     document.documentElement.dataset.spaceTheme = theme;
     return () => { document.documentElement.dataset.spaceTheme = "galaxy"; };
@@ -110,7 +115,7 @@ export default function MySpacePage() {
     setJournal((current) => [{ id: String(Date.now()), date: new Date().toISOString(), mood, text: journalText.trim() }, ...current]);
     setJournalText("");
   };
-  const completeTour = () => { localStorage.setItem("lykyou-space-tour-seen-v1", "yes"); setTourStep(null); };
+  const completeTour = () => { try { localStorage.setItem("lykyou-space-tour-seen-v1:" + storageKey, "yes"); } catch { /* Tour can still be dismissed without storage. */ } setTourStep(null); };
   const timeFor = (zone: string) => new Intl.DateTimeFormat("en-IN", { timeZone: zone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(new Date(clockTick));
   const beginInstall = async () => {
     if (!installPrompt) { setInstallMessage("If your browser supports installation, open its menu and choose “Install app” or “Add to Home screen”."); return; }
@@ -126,7 +131,7 @@ export default function MySpacePage() {
     { title: "Make Space yours", text: "Explore streaming guides, compare time zones, choose a theme and install the Space on your phone." },
   ];
   return <div className="my-space-page">
-    <header className="my-space-hero"><div><span className="eyebrow">YOUR PERSONAL CORNER</span><h1>My LYKYOU <em>Space</em></h1><p>A little place for your memories, favourites, collections and fandom routines.</p><div className="my-space-local-note"><Sparkles size={14}/> Saved privately on this device · No Supabase Storage used</div></div><div className="my-space-hero-art"><BookHeart size={54}/><span>✦ YOUR CORNER ✦</span></div></header>
+    <header className="my-space-hero"><div><span className="eyebrow">YOUR PERSONAL CORNER</span><h1>My LYKYOU <em>Space</em></h1><p>A little place for your memories, favourites, collections and fandom routines.</p><div className="my-space-local-note"><Sparkles size={14}/> Saved on this device only · No Supabase Storage used</div></div><div className="my-space-hero-art"><BookHeart size={54}/><span>✦ YOUR CORNER ✦</span></div></header>
     <nav className="my-space-tabs" aria-label="My LYKYOU Space sections">
       {([["journal","Journal",NotebookPen],["collection","My collection",Heart],["collectibles","Collectibles",Library],["streaming","Streaming guides",Radio],["time","Time zones",Globe2],["themes","Theme studio",Palette]] as const).map(([key,label,Icon]) => <button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}><Icon size={16}/>{label}</button>)}
     </nav>
