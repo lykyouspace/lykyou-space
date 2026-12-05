@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, Moon, NotebookPen, Palette, Radio, Sparkles, Sun, X } from "lucide-react";
 import "./my-space.css";
 
@@ -94,7 +95,7 @@ export default function MySpacePage() {
   const filteredCollectibles = useMemo(() => collectibles.filter((item) => (item.title + " " + item.category + " " + item.era).toLowerCase().includes(searchCollectibles.toLowerCase())), [searchCollectibles]);
   const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
   const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
-  const addJournal = (event: React.FormEvent) => {
+  const addJournal = (event: FormEvent) => {
     event.preventDefault();
     if (!journalText.trim()) return;
     setJournal((current) => [{ id: String(Date.now()), date: new Date().toISOString(), mood, text: journalText.trim() }, ...current]);
