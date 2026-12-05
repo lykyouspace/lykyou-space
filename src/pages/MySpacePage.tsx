@@ -87,11 +87,12 @@ export default function MySpacePage() {
     setItemStatus(saved.itemStatus || {});
     setTheme(saved.theme || "galaxy");
     if (!localStorage.getItem("lykyou-space-tour-seen-v1")) setTourStep(0);
-    const handleInstall = (event: Event) => { event.preventDefault(); setInstallPrompt(event); };
-    window.addEventListener("beforeinstallprompt", handleInstall);
+    const syncInstallPrompt = () => setInstallPrompt((window as any).__lykyouInstallPrompt || null);
+    syncInstallPrompt();
     const handleInstalled = () => { setInstallPrompt(null); setInstallMessage("LYKYOU Space has been installed on this device."); };
-    window.addEventListener("appinstalled", handleInstalled);
-    return () => { window.removeEventListener("beforeinstallprompt", handleInstall); window.removeEventListener("appinstalled", handleInstalled); };
+    window.addEventListener("lykyou-install-available", syncInstallPrompt);
+    window.addEventListener("lykyou-installed", handleInstalled);
+    return () => { window.removeEventListener("lykyou-install-available", syncInstallPrompt); window.removeEventListener("lykyou-installed", handleInstalled); };
   }, []);
   useEffect(() => { writeSaved({ journal, collection, itemStatus, theme }); }, [journal, collection, itemStatus, theme]);
   useEffect(() => {
