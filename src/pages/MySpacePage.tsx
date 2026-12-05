@@ -6,12 +6,21 @@ import "./my-space.css";
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
 type JournalEntry = { id: string; date: string; mood: string; text: string };
 type Collectible = { id: string; title: string; category: string; era: string; note: string };
+const memberCollectibleTemplates: Collectible[] = ["Album photocard","Pre-order benefit photocard","Event photocard","Concert photocard","Special-release photocard"].flatMap((template) =>
+  ["WILLIAM","LEGO","NUT","HONG","TUI","OT5"].map((member) => ({
+    id: template.toLowerCase().replace(/[^a-z]+/g,"-")+"-"+member.toLowerCase(),
+    title: member+" · "+template,
+    category: "Photocard templates",
+    era: "Member / group checklist",
+    note: "Ready-made checklist slot. Match it to a confirmed official release or set."
+  }))
+);
 const collectionOptions = [
   { group: "Members", items: ["WILLIAM", "LEGO", "NUT", "HONG", "TUI", "OT5"] },
   { group: "Music & eras", items: ["MAY I? era", "NO WORRIES era", "FIRST SIGHT era", "DUSK & DAWN era", "REFLEXION era"] },
   { group: "Fandom moments", items: ["First LYKN song I loved", "Favourite live stage", "Favourite music video", "Favourite variety moment", "A special fan memory"] },
 ];
-const collectibles: Collectible[] = [
+const collectibles: Collectible[] = [...memberCollectibleTemplates, ...[
   { id: "album-pc", title: "Album photocards", category: "Photocards", era: "Album releases", note: "Official album-inclusion cards and member versions" },
   { id: "pob-pc", title: "Pre-order benefit photocards", category: "Photocards", era: "Pre-order benefits", note: "Store or platform-specific benefits" },
   { id: "event-pc", title: "Event photocards", category: "Photocards", era: "Events & appearances", note: "Official event, showcase and fan-meet cards" },
@@ -25,7 +34,7 @@ const collectibles: Collectible[] = [
   { id: "concert-md", title: "Concert merchandise", category: "Concert goods", era: "Concerts", note: "Official tour and concert goods" },
   { id: "fanmeet-md", title: "Fan-meet merchandise", category: "Event goods", era: "Fan meetings", note: "Official fan-meet items and event exclusives" },
   { id: "other-md", title: "Other official merchandise", category: "Other", era: "Special releases", note: "Official items not listed in the categories above" },
-];
+]];
 const platforms = [
   { id: "youtube", name: "YouTube", region: "International", purpose: "Official music videos, performance videos and visual content", steps: ["Open LYKN's official channel or the official video link shared by the fanclub.", "Check the channel name and video title before playing.", "Watch normally and interact only if you genuinely want to.", "Use the platform normally; avoid bots, artificial looping or misleading traffic."], tip: "Use the official upload. Fan edits and re-uploads do not replace official views." },
   { id: "spotify", name: "Spotify", region: "International", purpose: "Official audio releases, albums and playlists", steps: ["Open the official LYKN artist page or the exact official track.", "Play the track through the normal Spotify app or web player.", "Save the track or album if you want it in your library.", "Follow the artist and use playlists naturally, without artificial repeat or bot activity."], tip: "Availability and chart eligibility can vary by country and chart." },
