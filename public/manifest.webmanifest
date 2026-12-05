@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "LYKYOU Space",
+  "short_name": "LYKYOU Space",
+  "description": "Your people. Your space. Your LYKN universe.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0d19",
+  "theme_color": "#0c0d19",
+  "orientation": "any",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
