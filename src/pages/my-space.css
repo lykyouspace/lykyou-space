@@ -23,3 +23,7 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .member-glossary-grid strong{font-size:11px;color:#d7c8ff}
 .member-glossary-grid p{font-size:10px;line-height:1.5;color:#b4b6cb;margin:5px 0 0}
 @media(max-width:600px){.member-glossary-grid{grid-template-columns:1fr}}
+
+.space-pages .search-box button{display:grid;place-items:center;flex:none;width:23px;height:25px;padding:0;border:0;border-radius:6px;background:transparent;color:#a9a2ca}
+.space-pages .search-box button:hover{background:#ffffff12;color:#fff}
+.space-pages .search-box button:focus-visible{outline:2px solid #c4b5fd;outline-offset:1px}
