@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, Moon, NotebookPen, Palette, Radio, Sparkles, Sun, X } from "lucide-react";
+import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
 import "./my-space.css";
 
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
 type JournalEntry = { id: string; date: string; mood: string; text: string };
 type Collectible = { id: string; title: string; category: string; era: string; note: string };
-const members = ["WILLIAM", "LEGO", "NUT", "HONG", "TUI"];
 const collectionOptions = [
   { group: "Members", items: ["WILLIAM", "LEGO", "NUT", "HONG", "TUI", "OT5"] },
   { group: "Music & eras", items: ["MAY I? era", "NO WORRIES era", "FIRST SIGHT era", "DUSK & DAWN era", "REFLEXION era"] },
