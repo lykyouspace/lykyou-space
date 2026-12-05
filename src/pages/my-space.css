@@ -12,8 +12,8 @@ html[data-space-theme="daylight"] .space-pages .breadcrumb strong,html[data-spac
 html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 @media (hover:hover) and (pointer:fine){
   body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='44' viewBox='0 0 40 44'%3E%3Cpath d='M4 4 L15 12 L21 5 L36 2 L31 17 L35 27 L27 39 L14 37 L5 27 L4 4Z' fill='%23c4b5fd' stroke='%233b315e' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M4 4 L15 12 L20 5 L17 18 L9 19Z' fill='%23f5a8d1' stroke='%233b315e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M21 5 L36 2 L31 17 L25 18Z' fill='%23a7f3d0' stroke='%233b315e' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cellipse cx='15' cy='24' rx='2' ry='2.7' fill='%233b315e'/%3E%3Cellipse cx='27' cy='24' rx='2' ry='2.7' fill='%233b315e'/%3E%3Cpath d='M18 29 Q21 31 24 29' fill='none' stroke='%233b315e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") 4 4,auto}
-  button,a,[role="button"],input,textarea,select{cursor:pointer}
-  input,textarea{cursor:text}
+  .space-pages button,.space-pages a,.space-pages [role="button"],.space-pages select{cursor:inherit}
+  .space-pages input,.space-pages textarea{cursor:text}
 }
 
 .member-glossary{margin:22px 0;padding:17px;border:1px solid rgba(183,160,255,.2);border-radius:14px;background:linear-gradient(120deg,rgba(30,37,64,.8),rgba(27,31,48,.85))}
