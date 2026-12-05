@@ -27,3 +27,5 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .space-pages .search-box button{display:grid;place-items:center;flex:none;width:23px;height:25px;padding:0;border:0;border-radius:6px;background:transparent;color:#a9a2ca}
 .space-pages .search-box button:hover{background:#ffffff12;color:#fff}
 .space-pages .search-box button:focus-visible{outline:2px solid #c4b5fd;outline-offset:1px}
+
+.collectible-source{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;color:#8f94af;font-size:9px;line-height:1.4}.collectible-source a{color:#c9baff;text-decoration:none;font-weight:700}.collectible-source a:hover{text-decoration:underline}.collectible-source span{color:#8ed6b7}
