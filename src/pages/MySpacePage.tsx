@@ -56,7 +56,7 @@ function writeSaved(value: any) {
   try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch { /* Browser storage may be unavailable. */ }
 }
 export default function MySpacePage() {
-  const [tab, setTab] = useState<Tab>("journal");
+  const [tab, setTab] = useState<Tab>(() => { const requested = new URLSearchParams(window.location.search).get("tab"); return ["journal","collection","collectibles","streaming","time","themes"].includes(requested || "") ? requested as Tab : "journal"; });
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalText, setJournalText] = useState("");
   const [mood, setMood] = useState("💜 Inspired");
