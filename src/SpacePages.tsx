@@ -23,6 +23,7 @@ import ProfilePage from "./pages/ProfilePage";
 import MessagesPage from "./pages/MessagesPage";
 import MusicHubPage from "./pages/MusicHubPage";
 import MagazinePage from "./pages/MagazinePage";
+import TermsPage from "./pages/TermsPage";
 import FandomLabPage from "./pages/FandomLabPage";
 import SpaceMusicPlayer from "./components/SpaceMusicPlayer";
 import { supabase } from "./lib/supabase";
@@ -385,9 +386,10 @@ function SpacePages() {
         {location.pathname === "/notifications" && <NotificationsPage/>}
         {location.pathname === "/bookmarks" && <BookmarksPage/>}
         {location.pathname === "/settings" && <SettingsPage/>}
-        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && <PlaceholderPage title={current.label} go={go}/>}
+        {location.pathname === "/terms" && <TermsPage/>}
+        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/terms", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && <PlaceholderPage title={current.label} go={go}/>}
       </main>
-      <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span></footer>
+      <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span><NavLink to="/terms">Terms &amp; Disclaimer</NavLink></footer>
     </div>
     <aside className="right-rail">
       <div className="rail-top"><span className="live-indicator"/> THE GALAXY RIGHT NOW</div>
