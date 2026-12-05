@@ -3,15 +3,12 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 
-let deferredInstallPrompt: Event | null = null
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault()
-  deferredInstallPrompt = event
   ;(window as any).__lykyouInstallPrompt = event
   window.dispatchEvent(new Event('lykyou-install-available'))
 })
 window.addEventListener('appinstalled', () => {
-  deferredInstallPrompt = null
   ;(window as any).__lykyouInstallPrompt = null
   window.dispatchEvent(new Event('lykyou-installed'))
 })
