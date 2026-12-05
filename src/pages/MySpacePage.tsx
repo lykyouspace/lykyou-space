@@ -58,7 +58,6 @@ const themes = [
   { id: "rose", name: "Rose Nebula", description: "Pink and warm rose accents" },
   { id: "daylight", name: "Daylight", description: "A brighter, softer reading mode" },
 ];
-const storageKey = "lykyou-space-my-space-v1";
 function readSaved(key: string) {
   try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; }
 }
