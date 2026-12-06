@@ -40,13 +40,58 @@ const collectibles: Collectible[] = [
 ];
 const collectionOptions = [
   { group: "Members & pairings", items: ["WILLIAM", "LEGO", "NUT", "HONG", "TUI", "OT5 / All five", "WILLIAMEST (William × Est)"] },
-  { group: "Music & releases", items: ["MAY I? era", "NO WORRIES era", "FIRST SIGHT era", "DUSK & DAWN era", "REFLEXION era", "Favourite LYKN song", "Favourite B-side", "Favourite album / release", "Favourite lyrics", "Favourite music video"] },
-  { group: "Concerts & live events", items: ["UNLEASHED CONCERT", "DUSK & DAWN CONCERT", "DUSK & DAWN WORLD TOUR", "REFLEXION CONCERT", "RISER CONCERT: THE FIRST RISE", "GMMTV events", "Fan meeting / special stage", "First LYKN live event"] },
-  { group: "Performances", items: ["Favourite live performance", "Favourite dance performance", "Favourite vocal moment", "Favourite rap moment", "Favourite choreography", "Favourite stage outfit", "Favourite encore moment", "Favourite cover performance"] },
-  { group: "Series & acting projects", items: ["Favourite LYKN series", "Favourite WILLIAM series", "Favourite LEGO series", "Favourite NUT series", "Favourite HONG series", "Favourite TUI series", "Favourite WILLIAMEST series", "Favourite character"] },
-  { group: "Shows & online content", items: ["Favourite variety show", "Favourite interview", "Favourite behind-the-scenes", "Favourite vlog", "Favourite live broadcast", "Favourite challenge / game", "Favourite funny moment", "Favourite interaction"] },
-  { group: "Photos & collectibles", items: ["Favourite group photoshoot", "Favourite member photoshoot", "Favourite WILLIAMEST photoshoot", "Favourite photocard design", "Favourite postcard / photo", "Favourite concert merchandise", "Favourite official merch", "Dream collectible"] },
-  { group: "Fandom memories", items: ["The day I became a LYKYOU", "My first LYKN comeback", "My first streaming party", "My first fan project", "A memorable fan event", "A moment that made me proud", "A memory with other LYKYOUs", "A special WILLIAMEST moment"] },
+  { group: "Songs & music releases", items: [
+    "MAY I?", "NO WORRIES", "TRUST ME", "SUGOI", "FIRST SIGHT", "DUSK & DAWN", "FEEL LIKE ME", "NO WAY", "OH MY GOSH", "CHARM", "LYKYOU", "DRIP", "FOREGROUND", "WHO SAYS", "WOULD YOU MIND?", "DESTINED",
+    "DUSK & DAWN — The First Album", "DUSK & DAWN — EP Deluxe", "REFLEXION", "Favourite OST", "Favourite solo song", "Favourite collaboration", "Favourite B-side", "Favourite lyrics"
+  ] },
+  { group: "Series & acting projects", items: [
+    "ThamePo: Heart That Skips a Beat", "Me and Thee", "You Maniac", "MuTeLuv", "Project Alpha",
+    "ThamePo — Thame", "ThamePo — Nano", "ThamePo — Jun", "ThamePo — Dylan", "ThamePo — Pepper",
+    "Me and Thee — Rome (WILLIAM)", "You Maniac — Dean (WILLIAM)",
+    "ThamePo novel — Thai edition", "ThamePo novel — English edition",
+    "Favourite WILLIAM acting project", "Favourite LEGO acting project", "Favourite NUT acting project", "Favourite HONG acting project", "Favourite TUI acting project", "Favourite WILLIAMEST project", "Favourite character"
+  ] },
+  { group: "Shows & online content", items: [
+    "Project Alpha — audition / competition episodes", "Project Alpha — LYKN debut journey",
+    "LYKN official YouTube content", "LYKN music video behind-the-scenes", "LYKN dance practice videos", "LYKN recording / studio content",
+    "LYKN live broadcasts", "LYKN event vlogs", "LYKN interviews", "LYKN variety appearances",
+    "LYKN challenge and game videos", "LYKN member birthday content", "WILLIAMEST joint interviews / content",
+    "Favourite funny clip", "Favourite member interaction"
+  ] },
+  { group: "Concerts, tours & event stages", items: [
+    "UNLEASHED CONCERT", "DUSK & DAWN CONCERT", "DUSK & DAWN WORLD TOUR", "REFLEXION CONCERT",
+    "STARLYMPICS 2024", "STARLYMPICS 2025", "MUSICON JAPAN", "MUSICON SINGAPORE", "LOL 2026",
+    "NAGOYA 2025 POP-UP STORE", "TOKYO 2025 POP-UP STORE", "OSAKA 2025 POP-UP STORE", "FUKUOKA 2026 POP-UP STORE", "HONG KONG 2026 POP-UP STORE", "MALAYSIA 2026 POP-UP STORE", "SINGAPORE 2026 POP-UP STORE", "OSAKA 2026 POP-UP STORE",
+    "Favourite concert opening", "Favourite encore", "Favourite fan project at an event"
+  ] },
+  { group: "Performances — choose the actual song / stage", items: [
+    "MAY I? — live stage", "NO WORRIES — live stage", "TRUST ME — live stage", "SUGOI — live stage", "FIRST SIGHT — live stage",
+    "DUSK & DAWN — live stage", "FEEL LIKE ME — live stage", "NO WAY — live stage", "OH MY GOSH — live stage",
+    "CHARM — live stage", "LYKYOU — live stage", "DRIP — live stage", "FOREGROUND — live stage", "WHO SAYS — live stage", "WOULD YOU MIND? — live stage", "DESTINED — live stage",
+    "Kit Teung Jung — NUT solo", "Rewrite — TUI solo", "Pid Tee Wai Jai — WILLIAM solo", "Ouch! — LEGO solo", "Gum Num Taung Lor — HONG solo",
+    "Favourite dance practice", "Favourite cover stage", "Favourite vocal ad-lib", "Favourite rap verse", "Favourite choreography moment", "Favourite stage outfit"
+  ] },
+  { group: "Photoshoots, photobooks & collectibles", items: [
+    "TRANSFORM THE LYKN PHOTOBOOK", "OH MY GOSH PHOTO SET", "DUSK & DAWN WORLD TOUR MINI PHOTO SET",
+    "BACK TO SCHOOL (BOOK EXPO THAILAND 2024)", "BLOOMING (BOOK FAIR)", "BLACK IN COLOR (NAIIN BOOK FAIR 2025)", "Y BOOK FAIR", "SONGKRAN (BOOK FAIR)", "ZODIAC SERIES (BOOK FAIR)", "DREAM BLOSSOM (BOOK FAIR)",
+    "TOO CUTE TO SPOOK (FANIVAL)", "MESMERIZING (FANIVAL)", "HEART SHOT (FANIVAL)", "ELEMENTS OF SEASONS (FANIVAL)", "HAPPY FAM BONDS", "CANDY WAVE (FANIVAL HAPPY FAM BONDS)", "HOTSHOT (FANIVAL HAPPY FAM BONDS)",
+    "MYSTERY BOX 2025", "MOOD QUEST (INTERNATIONAL NOVEL FESTIVAL)", "ALL EYES HERE (INTERNATIONAL NOVEL FESTIVAL)",
+    "Favourite WILLIAM photoshoot", "Favourite LEGO photoshoot", "Favourite NUT photoshoot", "Favourite HONG photoshoot", "Favourite TUI photoshoot", "Favourite WILLIAMEST photoshoot",
+    "Favourite group photocard", "Favourite member photocard", "Favourite WILLIAMEST photocard", "Dream collectible"
+  ] },
+  { group: "WILLIAMEST projects & content", items: [
+    "STARLYMPICS 2024 — WILLIAMEST", "BLACK IN COLOR (NAIIN BOOK FAIR 2025) — WILLIAMEST", "Y BOOK FAIR — WILLIAMEST",
+    "SONGKRAN (BOOK FAIR) — WILLIAMEST", "ZODIAC SERIES (BOOK FAIR) — WILLIAMEST", "TOO CUTE TO SPOOK (FANIVAL) — WILLIAMEST",
+    "MESMERIZING (FANIVAL) — WILLIAMEST", "TOKYO 2025 POP-UP — WILLIAMEST", "HEART SHOT (FANIVAL) — WILLIAMEST",
+    "HOTSHOT (FANIVAL HAPPY FAM BONDS) — WILLIAMEST", "HAPPY FAM BONDS — WILLIAMEST",
+    "THAMEPO: HEART THAT SKIPS A BEAT — WILLIAMEST", "ME AND THEE — WILLIAMEST", "YOU MANIAC — WILLIAMEST",
+    "BACK TO SCHOOL — WILLIAMEST", "FIRST SIGHT — WILLIAMEST", "DUSK & DAWN — WILLIAMEST", "DUSK & DAWN WORLD TOUR — WILLIAMEST",
+    "MUSICON JAPAN — WILLIAMEST", "MUSICON SINGAPORE — WILLIAMEST", "LOL 2026 — WILLIAMEST", "REFLEXION CONCERT — WILLIAMEST"
+  ] },
+  { group: "Fandom memories — add your own story", items: [
+    "The day I became a LYKYOU", "My first LYKN comeback", "My first streaming party", "My first fan project",
+    "A memorable fan event", "A moment that made me proud", "A memory with other LYKYOUs", "A special WILLIAMEST moment"
+  ] },
 ];
 const platforms = [
   { id: "youtube", name: "YouTube", region: "International", purpose: "Official music videos, performance videos and visual content", steps: ["Open LYKN's official channel or the official video link shared by the fanclub.", "Check the channel name and video title before playing.", "Watch normally and interact only if you genuinely want to.", "Use the platform normally; avoid bots, artificial looping or misleading traffic."], tip: "Use the official upload. Fan edits and re-uploads do not replace official views." },
