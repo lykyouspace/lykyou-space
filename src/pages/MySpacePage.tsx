@@ -234,7 +234,6 @@ export default function MySpacePage() {
   const [installMessage, setInstallMessage] = useState("");
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [, setCollectiblePhotos] = useState<Record<string, { id: string; url: string; uploader: string }[]>>({});
-  const [collectiblePhotoRefresh, setCollectiblePhotoRefresh] = useState(0);
   useEffect(() => {
     const saved = readSaved(storageKey);
     setJournal(saved.journal || []);
@@ -322,7 +321,7 @@ export default function MySpacePage() {
       if (active) setCollectiblePhotos(grouped);
     })();
     return () => { active = false; };
-  }, [user?.id, collectiblePhotoRefresh]);
+  }, [user?.id]);
   useEffect(() => {
     document.documentElement.dataset.spaceTheme = theme;
     return () => { document.documentElement.dataset.spaceTheme = "galaxy"; };
