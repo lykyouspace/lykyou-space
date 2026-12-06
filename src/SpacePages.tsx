@@ -1222,7 +1222,7 @@ function PublicMemberProfilePage({username}:{username:string}) {
       <div className="member-profile-facts"><div><small>MY BIAS</small><strong>{profile.bias?.length?profile.bias.join(" · "):"Not set yet"}</strong></div><div><small>BIAS WRECKER</small><strong>{profile.bias_wrecker?.length?profile.bias_wrecker.join(" · "):"Not set yet"}</strong></div><div><small>FAVOURITE SONG</small><strong>{profile.favourite_song||"Not added yet"}</strong></div><div><small>FAVOURITE ERA</small><strong>{profile.favourite_era||"Not added yet"}</strong></div></div>
        <section className="my-space-profile-bridge public-my-space-bridge">
          <div className="my-space-bridge-icon"><Sparkles size={20}/></div>
-         <div className="my-space-bridge-copy"><span className="eyebrow">A LITTLE MORE ABOUT THIS LYKYOU</span><h3>{profile.display_name}'s My LYKYOU Space</h3><p>A dedicated fandom corner for their favourite members, music, series, concerts and memories. Their personal journal stays private.</p></div>
+         <div className="my-space-bridge-copy"><span className="eyebrow">A LITTLE MORE ABOUT THIS LYKYOU</span><h3>{profile.display_name}'s My LYKYOU Space</h3><p>A dedicated fandom corner for their favourite members, music, series, concerts and memories. Journal entries are private by default; only entries they choose to share appear here.</p></div>
          <div className="my-space-bridge-preview"><span><Heart size={13}/> {profile.bias?.length?profile.bias.join(" · "):"Bias not shared"}</span><span><Music2 size={13}/> {profile.favourite_song||"Song not shared"}</span></div>
        </section>
       {spaceShowcase&&<section className="profile-space-showcase">
