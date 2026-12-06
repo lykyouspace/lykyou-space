@@ -80,7 +80,8 @@ export default function MySpacePage() {
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalText, setJournalText] = useState("");
   const [mood, setMood] = useState("💜 Inspired");
-  const [collection, setCollection] = useState<string[]>([]);\n  const [customCollectionItem, setCustomCollectionItem] = useState("");
+  const [collection, setCollection] = useState<string[]>([]);
+  const [customCollectionItem, setCustomCollectionItem] = useState("");
   const [itemStatus, setItemStatus] = useState<Record<string, "have" | "want" | "on_the_way">>({});
   const [activePlatform, setActivePlatform] = useState("youtube");
   const [zoneA, setZoneA] = useState("Asia/Kolkata");
