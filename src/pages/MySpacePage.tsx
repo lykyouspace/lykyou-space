@@ -154,7 +154,7 @@ export default function MySpacePage() {
     if (!user || !supabase) { setShowcaseEnabled(false); setShowcaseIntro(""); setShowcaseMember("OT5"); setShowcaseFavourites(""); return; }
     let active = true;
     (async () => {
-      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collection,show_collectibles").eq("user_id", user.id).maybeSingle();
+      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collection,show_collectibles,collection_items").eq("user_id", user.id).maybeSingle();
       if (!active) return;
       setShowcaseEnabled(Boolean(data?.enabled));
       setShowcaseIntro(data?.intro || "");
@@ -162,6 +162,7 @@ export default function MySpacePage() {
       setShowcaseFavourites((data?.favourites || []).join(", "));
       setShowcaseShowCollection(data?.show_collection ?? true);
       setShowcaseShowCollectibles(data?.show_collectibles ?? true);
+      if (data?.collection_items?.length) setCollection(data.collection_items);
     })();
     return () => { active = false; };
   }, [user?.id]);
