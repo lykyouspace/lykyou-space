@@ -4569,3 +4569,31 @@ html[data-space-theme="mint"] .space-pages .rail-card,html[data-space-theme="min
 html[data-space-theme="rose"] .space-pages .sidebar{background:linear-gradient(180deg,#351d35,#211324)!important}
 html[data-space-theme="rose"] .space-pages .topbar,html[data-space-theme="rose"] .space-pages .right-rail{background:rgba(31,16,32,.95)!important}
 html[data-space-theme="rose"] .space-pages .rail-card,html[data-space-theme="rose"] .space-pages .quick-card,html[data-space-theme="rose"] .space-pages .post-card,html[data-space-theme="rose"] .space-pages .composer,html[data-space-theme="rose"] .space-pages .side-panel,html[data-space-theme="rose"] .space-pages .member-card,html[data-space-theme="rose"] .space-pages .update-card{background:#301c32!important}
+
+
+/* Daylight is a light reading theme: enforce readable dark text across every Space page and component. */
+html[data-space-theme="daylight"] .space-pages,
+html[data-space-theme="daylight"] .space-pages :is(*, *::before, *::after){
+  color:#29263e!important;
+}
+html[data-space-theme="daylight"] .space-pages :is(p,small,label,li,dd,dt,figcaption,.eyebrow,.muted,.text-muted,.admin-muted,.empty-state p,.source-note,.schedule-source-credit,.update-date){
+  color:#625d78!important;
+}
+html[data-space-theme="daylight"] .space-pages :is(a,.button-link,.nav-link.active){
+  color:#59458f!important;
+}
+html[data-space-theme="daylight"] .space-pages :is(input,textarea,select,option){
+  color:#29263e!important;
+  background-color:#f7f5fc!important;
+  border-color:#d2cce2!important;
+}
+html[data-space-theme="daylight"] .space-pages :is(input,textarea,select)::placeholder{
+  color:#77718b!important;
+  opacity:1;
+}
+html[data-space-theme="daylight"] .space-pages :is(button,.button-primary,.button-outline){
+  color:#29263e!important;
+}
+html[data-space-theme="daylight"] .space-pages :is(.button-primary,.nav-link.active){
+  background-color:#e5def8!important;
+}
