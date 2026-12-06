@@ -1152,7 +1152,7 @@ function PublicMemberProfilePage({username}:{username:string}) {
         setSpaceShowcase(null);setSharedJournal([]);return;
       }
       const [{data:showcase},{data:journal}] = await Promise.all([
-        supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites")
+        supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collection,show_collectibles,collection_items,owned_collectible_items")
           .eq("user_id",profile.id).maybeSingle(),
         supabase.from("member_space_journal").select("id,entry_date,mood,body,visibility")
           .eq("user_id",profile.id).in("visibility",["friends","public"])
@@ -1228,6 +1228,8 @@ function PublicMemberProfilePage({username}:{username:string}) {
       {spaceShowcase&&<section className="profile-space-showcase">
         <div className="profile-space-showcase-heading"><div><span className="eyebrow">MY LYKYOU SPACE</span><h3>{profile.display_name}'s fandom showcase</h3><p>{spaceShowcase.intro||"A collection of the fandom things they love."}</p></div><span className="profile-space-featured-member">{spaceShowcase.featured_member==="OT5"?"OT5":spaceShowcase.featured_member}</span></div>
         {spaceShowcase.favourites?.length>0&&<div className="profile-space-favourites">{spaceShowcase.favourites.map((item:string)=><span key={item}>{item}</span>)}</div>}
+        {spaceShowcase.show_collection&&spaceShowcase.collection_items?.length>0&&<div className="profile-space-showcase-list"><h4>Saved LYKN favourites</h4><div className="profile-space-favourites">{spaceShowcase.collection_items.map((item:string)=><span key={item}>{item}</span>)}</div></div>}
+        {spaceShowcase.show_collectibles&&spaceShowcase.owned_collectible_items?.length>0&&<div className="profile-space-showcase-list"><h4>Collectibles I own</h4><div className="profile-space-favourites">{spaceShowcase.owned_collectible_items.map((item:string)=><span key={item}>{item}</span>)}</div></div>}
         {sharedJournal.length>0&&<div className="profile-space-shared-journal"><h4>Shared journal moments</h4>{sharedJournal.map((entry:any)=><article key={entry.id}><div><span>{entry.mood}</span><time>{new Date(entry.entry_date).toLocaleDateString()}</time></div><p>{entry.body}</p></article>)}</div>}
       </section>}
       {profile.profile_visibility==="public"&&<section className="profile-achievement-history" aria-labelledby="public-achievement-title"><div className="profile-achievement-heading"><div><span className="eyebrow">GAMES · CHALLENGES · WEEKLY TOURNAMENTS</span><h3 id="public-achievement-title">Achievement history</h3><p>Public weekly game results shared by this LYKYOU.</p></div><Trophy size={24}/></div>{gameAchievements.length===0?<div className="profile-comment-empty">No public tournament results yet. Their Space achievements will appear here as they play.</div>:<div className="profile-achievement-list">{gameAchievements.map((item:any,index:number)=><article key={item.week_start+"-"+item.game_key+"-"+index}><span>✦</span><div><strong>{({quiz_arena:"LYKN Quiz Arena",word_games:"Word Games",emoji_decoder:"Emoji Decoder",this_or_that:"This or That"} as Record<string,string>)[item.game_key]||item.game_key}</strong><small>Week of {item.week_start} · {item.attempts} attempts</small></div><b>{item.best_score} pts</b></article>)}</div>}</section>}
