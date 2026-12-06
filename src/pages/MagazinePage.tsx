@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowDownToLine, BookOpen, CalendarDays, ExternalLink, FileText, Globe, Plus, Search, Sparkles, X } from "lucide-react";
+import { ArrowDownToLine, BookOpen, CalendarDays, ExternalLink, FileText, Globe, Plus, Users, Search, Sparkles, X } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import "./magazine-page.css";
