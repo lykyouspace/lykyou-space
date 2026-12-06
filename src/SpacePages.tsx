@@ -360,6 +360,8 @@ function SpacePages() {
       </nav>
       <div className="sidebar-divider"/>
       <div className="sidebar-label">COMMUNITY</div>
+      <button className="nav-link nav-button" onClick={() => go("/discover")}><Search size={18}/><span>Discover & My Friends</span></button>
+      <button className="nav-link nav-button" onClick={() => go("/groups")}><Users size={18}/><span>Groups</span></button>
       <div className="sidebar-divider"/>
       <div className="sidebar-label">LYKN UNIVERSE</div>
       <button className="nav-link nav-button" onClick={() => go("/lykn-archive")}><Music2 size={18}/><span>LYKN Archive</span></button>
@@ -378,9 +380,7 @@ function SpacePages() {
       <div className="sidebar-divider"/>
       <div className="sidebar-label">YOUR CORNER</div>
       <button className="nav-link nav-button" onClick={() => go("/my-space")}><BookOpen size={18}/><span>My LYKYOU Space</span></button>
-      <button className="nav-link nav-button" onClick={() => go("/discover")}><Search size={18}/><span>Discover & My Friends</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/messages" : "/login")}><MessageCircle size={18}/><span>Private Messages</span></button>
-      <button className="nav-link nav-button" onClick={() => go("/groups")}><Users size={18}/><span>Groups</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/bookmarks" : "/login")}><Bookmark size={18}/><span>Bookmarks</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/notifications" : "/login")}><Bell size={18}/><span>Notifications</span></button>
       <button className="nav-link nav-button" onClick={() => go(user ? "/profile" : "/login")}><Users size={18}/><span>My Profile</span></button>
