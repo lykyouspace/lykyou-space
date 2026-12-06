@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Check, Save, UserRound, Camera, ImagePlus, MessageCircle, Send, Trophy, CalendarDays, ListChecks, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Save, UserRound, Camera, ImagePlus, MessageCircle, Send, Trophy, CalendarDays, ListChecks } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
