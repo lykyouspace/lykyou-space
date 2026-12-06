@@ -66,7 +66,24 @@ export default function BetaHubPage() {
     <Link to="/" className="bh-back"><ArrowLeft size={15}/> Back to LYKYOU Space</Link>
     <header className="bh-hero"><span className="bh-kicker"><Sparkles size={14}/> PRIVATE EXPLORER SPACE</span><h1>Welcome to the <em>Explorer Zone</em></h1><p>Your feedback, ideas and bug reports help shape LYKYOU Space before public launch.</p><span className="bh-badge"><CheckCircle2 size={14}/> FOUNDING EXPLORER</span></header>
     {error&&<p className="bh-alert error">{error}</p>}{message&&<p className="bh-alert">{message}</p>}
-    <nav className="bh-nav"><a href="#submit"><Bug/> Report & feedback</a><a href="#tasks"><ClipboardCheck/> Testing tasks</a><a href="#issues"><Lightbulb/> Known issues</a><a href="#updates"><MessageSquare/> Release notes</a></nav>
+    <section className="bh-section bh-welcome" id="welcome">
+      <div className="bh-section-title"><CheckCircle2/><div><h2>Start here: your beta tester guide</h2><p>A quick guide to help you test LYKYOU Space clearly and safely.</p></div></div>
+      <div className="bh-welcome-grid">
+        <article><span>01</span><b>Explore at your own pace</b><p>Sign in, complete your profile if you wish, and browse the Space on the device you normally use. Try the pages and features that interest you.</p></article>
+        <article><span>02</span><b>Try real actions</b><p>Test editing your profile, changing themes, creating a post, reacting, commenting, joining a group and opening games. Check that changes save after refreshing.</p></article>
+        <article><span>03</span><b>Tell us what happens</b><p>If something breaks, looks confusing or feels difficult to use, send a report below. Include the page, what you tapped, what you expected and what happened instead.</p></article>
+        <article><span>04</span><b>Mark missions honestly</b><p>Open Testing missions and mark a task completed only after you have actually tried it. If you cannot complete one, tell us why in your feedback.</p></article>
+      </div>
+      <div className="bh-welcome-callout"><b>A few important ground rules</b><ul>
+        <li>Use LYKYOU Space normally, but remember it is still a beta. Some things may change or temporarily fail.</li>
+        <li>Never share your password, verification codes, private messages or another member’s personal information.</li>
+        <li>Please keep private beta links and access details within the selected tester group until the team announces otherwise.</li>
+        <li>Be specific and kind. Honest criticism is useful; you do not need to praise a feature if it is not working well.</li>
+        <li>Do not spend money or connect payment details for beta testing. Report any unexpected payment prompt to the team.</li>
+      </ul></div>
+      <div className="bh-welcome-actions"><a href="#tasks">See testing missions ↓</a><a href="#submit">Report a problem or share feedback ↓</a></div>
+    </section>
+    <nav className="bh-nav"><a href="#welcome"><CheckCircle2/> Start here</a><a href="#submit"><Bug/> Report & feedback</a><a href="#tasks"><ClipboardCheck/> Testing tasks</a><a href="#issues"><Lightbulb/> Known issues</a><a href="#updates"><MessageSquare/> Release notes</a></nav>
     <section className="bh-section" id="submit"><div className="bh-section-title"><Bug/><div><h2>Feedback & bug reports</h2><p>Report problems, share ideas or tell us how the Space feels to use.</p></div></div>
       <form className="bh-form" onSubmit={submit}>
         <label>What are you submitting?<select value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(([v,l])=><option value={v} key={v}>{l}</option>)}</select></label>
