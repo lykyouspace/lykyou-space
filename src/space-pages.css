@@ -4486,3 +4486,30 @@ body { min-width: 320px; overflow-x: hidden; }
 .space-pages .universe-mascot-art{width:100px;height:100px;overflow:hidden;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid rgba(185,170,245,.2)}
 .space-pages .universe-mascot-art img{display:block;width:100%;height:100%;object-fit:contain}
 @media(max-width:700px){.space-pages .universe-glossary-grid{grid-template-columns:1fr}.space-pages .universe-mascot-art{width:88px;height:88px}}
+
+/* LYKN Universe: acting portfolios, MARS archive and expanded career timeline. */
+.member-filmography{margin:20px 0;padding:18px;border:1px solid rgba(180,160,245,.2);border-radius:17px;background:linear-gradient(135deg,rgba(30,27,55,.82),rgba(18,36,48,.82))}
+.member-filmography-heading,.mars-archive-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.member-filmography-heading h4{font:750 17px Poppins,sans-serif;color:#f0eaff;margin:4px 0}
+.member-filmography-heading p,.mars-archive-heading p{font-size:12px;line-height:1.65;color:#bfc2d6;margin:5px 0 0}
+.filmography-count{white-space:nowrap;padding:6px 9px;border-radius:99px;background:rgba(167,243,208,.1);color:#a7f3d0;font-size:10px;font-weight:700}
+.filmography-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.filmography-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px;border-radius:12px;background:rgba(9,13,29,.55);border:1px solid rgba(190,180,235,.13)}
+.filmography-year{font-size:9px;letter-spacing:.08em;color:#c4b5fd;font-weight:750}
+.filmography-card strong{font-size:12px;line-height:1.4;color:#f2edff}
+.filmography-card>span:not(.filmography-year){font-size:11px;line-height:1.5;color:#d2d0e2}
+.filmography-card small{font-size:9px;line-height:1.45;color:#9ca3b8}
+.filmography-subheading{margin:16px 0 0;color:#e5b9ff;font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.filmography-grid.upcoming .filmography-card{border-style:dashed;background:rgba(124,58,237,.07)}
+.mars-archive{margin:24px 0;padding:20px;border-radius:19px;border:1px solid rgba(196,181,253,.24);background:radial-gradient(circle at 90% 10%,rgba(124,58,237,.18),transparent 34%),linear-gradient(130deg,rgba(31,27,58,.94),rgba(15,40,51,.94))}
+.mars-archive-heading h3{font:800 22px Poppins,sans-serif;color:#f3efff;margin:4px 0}
+.mars-archive-mark{font:900 26px Poppins,sans-serif;letter-spacing:.12em;color:#c4b5fd;text-shadow:0 0 24px rgba(167,139,250,.4)}
+.mars-member-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:17px}
+.mars-member-grid article{min-width:0;padding:12px;border-radius:12px;background:rgba(8,13,30,.48);border:1px solid rgba(190,180,235,.14)}
+.mars-member-grid article>span{display:block;font-size:9px;letter-spacing:.1em;color:#c4b5fd;font-weight:800;margin-bottom:7px}
+.mars-member-grid article strong{display:block;font-size:11px;line-height:1.45;color:#f2edff}
+.mars-member-grid article p{font-size:10px;line-height:1.55;color:#b8bfd0;margin:7px 0 0}
+.mars-archive-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;padding-top:13px;border-top:1px solid rgba(190,180,235,.15);font-size:10px;line-height:1.5;color:#bfc2d6}
+.mars-archive-footer a{color:#d6c6ff;text-decoration:none;font-weight:700}
+@media(max-width:850px){.mars-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mars-member-grid article:last-child{grid-column:1/-1}}
+@media(max-width:650px){.filmography-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-filmography{padding:14px}.mars-archive{padding:15px}.mars-archive-heading h3{font-size:18px}}
