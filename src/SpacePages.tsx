@@ -38,7 +38,6 @@ const mainNav: NavItem[] = [
   { label: "Fun Zone", path: "/fun-zone", icon: Gamepad2, description: "Games, challenges and fandom tools" },
   { label: "Music Library", path: "/music-library", icon: Headphones, description: "Listen, discover and vote in weekly charts" },
   { label: "LYKYOU Magazine", path: "/magazine", icon: BookOpen, description: "Read the community digital magazine" },
-  { label: "Fandom Lab", path: "/fandom-lab", icon: Sparkles, description: "Interactive fandom tools and experiences" },
 ];
 const members = [
   { name: "WILLIAM", role: "Vocal · Performer", tone: "lavender", initials: "W" },
@@ -360,6 +359,8 @@ function SpacePages() {
         </NavLink>)}
       </nav>
       <div className="sidebar-divider"/>
+      <div className="sidebar-label">COMMUNITY</div>
+      <div className="sidebar-divider"/>
       <div className="sidebar-label">LYKN UNIVERSE</div>
       <button className="nav-link nav-button" onClick={() => go("/lykn-archive")}><Music2 size={18}/><span>LYKN Archive</span></button>
       <button className="nav-link nav-button" onClick={() => go("/bias-corner")}><Heart size={18}/><span>Bias Corner</span></button>
@@ -368,6 +369,9 @@ function SpacePages() {
       <div className="sidebar-label">FANDOM HUB</div>
       <button className="nav-link nav-button" onClick={() => go("/fan-project-wall")}><FolderHeart size={18}/><span>Fan Project Wall</span></button>
       <button className="nav-link nav-button" onClick={() => go("/events-countdowns")}><CalendarDays size={18}/><span>Events & Meetups</span></button>
+      <div className="sidebar-divider"/>
+      <div className="sidebar-label">FUN ZONE</div>
+      <button className="nav-link nav-button" onClick={() => go("/fandom-lab")}><Sparkles size={18}/><span>Fandom Lab</span></button>
       <div className="sidebar-divider"/>
       <div className="sidebar-label">YOUR PEOPLE</div>
       {[{name:"WILLIAM",src:"William.webp.jpeg"},{name:"LEGO",src:"Lego.webp.jpeg"},{name:"NUT",src:"NUT.webp.jpeg"},{name:"HONG",src:"Hong.webp.jpeg"},{name:"TUI",src:"TUI.webp.jpg"}].map((member)=><button key={member.name} className="nav-link nav-button people-nav-link" onClick={()=>go("/lykn-universe?member="+member.name)}><img className="people-nav-photo" src={"/images/lykn-members/"+member.src} alt="" /><span>{member.name}</span><small>Fan hub</small></button>)}
