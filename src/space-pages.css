@@ -4513,3 +4513,25 @@ body { min-width: 320px; overflow-x: hidden; }
 .mars-archive-footer a{color:#d6c6ff;text-decoration:none;font-weight:700}
 @media(max-width:850px){.mars-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mars-member-grid article:last-child{grid-column:1/-1}}
 @media(max-width:650px){.filmography-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-filmography{padding:14px}.mars-archive{padding:15px}.mars-archive-heading h3{font-size:18px}}
+
+
+/* LYKN release galleries — remote images only; no Supabase Storage uploads. */
+.release-gallery-release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0 28px}
+.release-gallery-release{min-width:0;padding:17px;border:1px solid rgba(190,180,235,.17);border-radius:17px;background:linear-gradient(145deg,rgba(25,28,49,.92),rgba(14,37,46,.88))}
+.release-gallery-release-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}
+.release-gallery-release-heading h3{margin:5px 0 0;color:#f2edff;font:750 16px Poppins,sans-serif;line-height:1.35}
+.release-gallery-count{flex:none;padding:5px 8px;border-radius:99px;background:rgba(196,181,253,.1);color:#d5c9ff;font-size:9px;font-weight:750}
+.release-gallery-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.release-gallery-photo{position:relative;display:block;overflow:hidden;aspect-ratio:3/4;padding:0;border:1px solid rgba(190,180,235,.16);border-radius:11px;background:#101326;cursor:zoom-in}
+.release-gallery-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+.release-gallery-photo:hover img{transform:scale(1.035)}
+.release-gallery-photo span{position:absolute;left:0;right:0;bottom:0;padding:18px 7px 7px;background:linear-gradient(transparent,rgba(4,6,18,.86));color:#fff;text-align:left;font-size:9px;font-weight:750}
+.release-gallery-empty{grid-column:1/-1;padding:16px;border:1px dashed rgba(190,180,235,.2);border-radius:11px;color:#9fa6bf;font-size:11px;line-height:1.6}
+.release-gallery-admin-link{margin-top:12px}
+.release-gallery-storage-note{display:block;color:#a7f3d0;font-size:10px;line-height:1.6}
+.release-gallery-lightbox{position:fixed;z-index:10000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:54px 18px 24px;background:rgba(4,5,15,.96);backdrop-filter:blur(12px)}
+.release-gallery-lightbox>img{display:block;max-width:min(100%,1100px);max-height:calc(100vh - 130px);object-fit:contain;border-radius:10px}
+.release-gallery-lightbox-close{position:absolute;top:16px;right:18px;width:40px;height:40px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.08);color:white;font-size:27px;cursor:pointer}
+.release-gallery-lightbox-caption{display:flex;gap:10px;align-items:center;color:#f2edff;font-size:12px}
+.release-gallery-lightbox-caption span{color:#b9b4ce}
+@media(max-width:760px){.release-gallery-release-grid{grid-template-columns:1fr}.release-gallery-release{padding:14px}.release-gallery-photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
