@@ -4449,7 +4449,7 @@ body { min-width: 320px; overflow-x: hidden; }
 .space-pages .universe-mascot-intro p,
 .space-pages .universe-fan-glossary>div:first-child p{margin:0;color:#aeb3cc;font-size:12px;line-height:1.6;max-width:700px}
 .space-pages .universe-mascot-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
-.space-pages .universe-mascot-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start;padding:16px;border:1px solid rgba(185,170,245,.16);border-radius:15px;background:rgba(8,13,31,.48)}
+.space-pages .universe-mascot-card{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;align-items:start;padding:16px;border:1px solid rgba(185,170,245,.16);border-radius:15px;background:rgba(8,13,31,.48);min-width:0}.space-pages .universe-mascot-card>div:last-child{min-width:0;padding-left:2px}
 .space-pages .universe-mascot-mark{width:72px;height:72px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,rgba(132,115,219,.25),rgba(75,168,165,.18));font-size:33px}
 .space-pages .universe-mascot-card h4{margin:4px 0 7px;font:800 18px Poppins,sans-serif;color:#f1edff}
 .space-pages .universe-mascot-card p{margin:0 0 9px;color:#c0c3d8;font-size:11px;line-height:1.6}
@@ -4485,7 +4485,7 @@ body { min-width: 320px; overflow-x: hidden; }
 .space-pages .glossary-note strong{color:#e6dcff}
 .space-pages .universe-mascot-art{width:100px;height:100px;overflow:hidden;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid rgba(185,170,245,.2)}
 .space-pages .universe-mascot-art img{display:block;width:100%;height:100%;object-fit:contain}
-@media(max-width:700px){.space-pages .universe-glossary-grid{grid-template-columns:1fr}.space-pages .universe-mascot-art{width:88px;height:88px}}
+@media(max-width:700px){.space-pages .universe-glossary-grid{grid-template-columns:1fr}.space-pages .universe-mascot-card{grid-template-columns:104px minmax(0,1fr);gap:13px;padding:13px}.space-pages .universe-mascot-card>div:last-child{padding-left:2px}.space-pages .universe-mascot-art{width:88px;height:88px}}
 
 /* LYKN Universe: acting portfolios, MARS archive and expanded career timeline. */
 .member-filmography{margin:20px 0;padding:18px;border:1px solid rgba(180,160,245,.2);border-radius:17px;background:linear-gradient(135deg,rgba(30,27,55,.82),rgba(18,36,48,.82))}
