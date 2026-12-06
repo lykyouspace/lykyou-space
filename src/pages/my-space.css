@@ -110,3 +110,6 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .profile-space-shared-journal article{padding:12px 0;border-top:1px solid rgba(190,180,235,.15)}
 .profile-space-shared-journal article>div{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--text-secondary,#b8b3cc)}
 .profile-space-shared-journal article p{margin:8px 0 0;white-space:pre-wrap;line-height:1.55}
+
+.my-space-showcase-toggle-list{display:flex;flex-wrap:wrap;gap:12px 22px}
+.profile-space-showcase-list{margin-top:16px}.profile-space-showcase-list h4{margin:0 0 9px;font-size:.92rem}
