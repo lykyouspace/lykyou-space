@@ -66,3 +66,27 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .my-collection-custom button:disabled{opacity:.45;cursor:not-allowed}
 .my-collection-group>p{font-size:10px;color:#999db8;margin:4px 0 8px}
 @media(max-width:560px){.my-collection-custom{flex-direction:column}.my-collection-custom button{width:100%}}
+
+.collectible-image-frame{position:relative;overflow:hidden;aspect-ratio:4/3;border:1px solid rgba(190,176,255,.18);border-radius:10px;background:rgba(10,13,30,.55)}
+.collectible-image-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.collectible-photo-credit{position:absolute;left:5px;right:5px;bottom:5px;padding:4px 6px;border-radius:6px;background:#080b18c9;color:#e5ddff;font-size:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collectible-upload-button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:0 0 9px;padding:9px 10px;border:1px dashed #9d8acb;border-radius:9px;background:#282342;color:#e3d8ff;font-size:10px;font-weight:750;cursor:pointer}
+.collectible-upload-button:hover{border-color:#c4b5fd;background:#342d51}
+.collectible-upload-button input{display:none}
+.collectible-status-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+.collectible-status-buttons button.selected.dont_have{border-color:#a6a9bc;background:#34374b;color:#e0e1ee}
+.collectible-status-buttons button.selected.want{border-color:#b6a0ff;background:#382d58;color:#e7dcff}
+.collectible-photo-message,.collectible-review-message{padding:9px 11px;border:1px solid #8ed6b755;border-radius:9px;background:#21453655;color:#c8f4df;font-size:10px;line-height:1.5}
+.collectible-photo-review .admin-section-heading h3{display:flex;align-items:center;gap:8px}
+.collectible-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.collectible-review-card{display:grid;gap:9px;padding:10px;border:1px solid #b8a2ff2b;border-radius:12px;background:#171b2e}
+.collectible-review-card>img{width:100%;height:180px;object-fit:contain;border-radius:8px;background:#0b1020}
+.collectible-review-card>div:nth-child(2){display:grid;gap:3px;min-width:0}
+.collectible-review-card strong{font-size:11px;color:#f0eaff;overflow-wrap:anywhere}
+.collectible-review-card span,.collectible-review-card small{font-size:9px;color:#a8abc2}
+.collectible-review-actions{display:flex;gap:7px}
+.collectible-review-actions button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;padding:8px;border:1px solid #8ed6b766;border-radius:8px;background:#214536;color:#d1f7e5;font-size:10px}
+.collectible-review-actions button+button{border-color:#d99fbd66;background:#49283b;color:#ffd6e7}
+.collectible-review-footnote{display:flex;align-items:flex-start;gap:7px;margin:12px 0 0;color:#9da0ba;font-size:9px;line-height:1.5}
+@media(max-width:900px){.collectible-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.collectible-review-grid{grid-template-columns:1fr}.collectible-review-card>img{height:210px}}
