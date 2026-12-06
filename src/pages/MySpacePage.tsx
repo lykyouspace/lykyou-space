@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, ImagePlus, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
 import "./my-space.css";
 
-type Tab = "journal" | "collectibles" | "streaming" | "time" | "themes";
+type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
 type JournalEntry = { id: string; date: string; mood: string; text: string; visibility?: "private" | "friends" | "public" };
 type Collectible = { id: string; title: string; category: string; era: string; note: string; source: string; sourceUrl: string; verification: string; images?: string[]; member?: string };
 const officialShop = "https://shop.gmm-tv.com/";
@@ -37,6 +37,16 @@ const collectibles: Collectible[] = [
   { id:"dusk-dawn-postcard-nut", member:"NUT", title:"Individual member postcard — NUT", category:"Individual member postcard", era:"Dusk & Dawn The First Album", note:"Individual NUT postcard listed as an inclusion in the Dusk & Dawn first album boxset. Tracked separately from the full album and group postcards. Individual artwork image not yet verified.", source:"eThaiCD product contents", sourceUrl:"https://www.ethaicd.com/show.php?pid=97612", verification:"Retailer contents listing; individual image not verified" },
   { id:"dusk-dawn-postcard-hong", member:"HONG", title:"Individual member postcard — HONG", category:"Individual member postcard", era:"Dusk & Dawn The First Album", note:"Individual HONG postcard listed as an inclusion in the Dusk & Dawn first album boxset. Tracked separately from the full album and group postcards. Individual artwork image not yet verified.", source:"eThaiCD product contents", sourceUrl:"https://www.ethaicd.com/show.php?pid=97612", verification:"Retailer contents listing; individual image not verified" },
   { id:"dusk-dawn-postcard-tui", member:"TUI", title:"Individual member postcard — TUI", category:"Individual member postcard", era:"Dusk & Dawn The First Album", note:"Individual TUI postcard listed as an inclusion in the Dusk & Dawn first album boxset. Tracked separately from the full album and group postcards. Individual artwork image not yet verified.", source:"eThaiCD product contents", sourceUrl:"https://www.ethaicd.com/show.php?pid=97612", verification:"Retailer contents listing; individual image not verified" }
+];
+const collectionOptions = [
+  { group: "Members & pairings", items: ["WILLIAM", "LEGO", "NUT", "HONG", "TUI", "OT5 / All five", "WILLIAMEST (William × Est)"] },
+  { group: "Music & releases", items: ["MAY I? era", "NO WORRIES era", "FIRST SIGHT era", "DUSK & DAWN era", "REFLEXION era", "Favourite LYKN song", "Favourite B-side", "Favourite album / release", "Favourite lyrics", "Favourite music video"] },
+  { group: "Concerts & live events", items: ["UNLEASHED CONCERT", "DUSK & DAWN CONCERT", "DUSK & DAWN WORLD TOUR", "REFLEXION CONCERT", "RISER CONCERT: THE FIRST RISE", "GMMTV events", "Fan meeting / special stage", "First LYKN live event"] },
+  { group: "Performances", items: ["Favourite live performance", "Favourite dance performance", "Favourite vocal moment", "Favourite rap moment", "Favourite choreography", "Favourite stage outfit", "Favourite encore moment", "Favourite cover performance"] },
+  { group: "Series & acting projects", items: ["Favourite LYKN series", "Favourite WILLIAM series", "Favourite LEGO series", "Favourite NUT series", "Favourite HONG series", "Favourite TUI series", "Favourite WILLIAMEST series", "Favourite character"] },
+  { group: "Shows & online content", items: ["Favourite variety show", "Favourite interview", "Favourite behind-the-scenes", "Favourite vlog", "Favourite live broadcast", "Favourite challenge / game", "Favourite funny moment", "Favourite interaction"] },
+  { group: "Photos & collectibles", items: ["Favourite group photoshoot", "Favourite member photoshoot", "Favourite WILLIAMEST photoshoot", "Favourite photocard design", "Favourite postcard / photo", "Favourite concert merchandise", "Favourite official merch", "Dream collectible"] },
+  { group: "Fandom memories", items: ["The day I became a LYKYOU", "My first LYKN comeback", "My first streaming party", "My first fan project", "A memorable fan event", "A moment that made me proud", "A memory with other LYKYOUs", "A special WILLIAMEST moment"] },
 ];
 const platforms = [
   { id: "youtube", name: "YouTube", region: "International", purpose: "Official music videos, performance videos and visual content", steps: ["Open LYKN's official channel or the official video link shared by the fanclub.", "Check the channel name and video title before playing.", "Watch normally and interact only if you genuinely want to.", "Use the platform normally; avoid bots, artificial looping or misleading traffic."], tip: "Use the official upload. Fan edits and re-uploads do not replace official views." },
@@ -70,7 +80,7 @@ export default function MySpacePage() {
   const { user } = useAuth();
   const storageKey = "lykyou-space-my-space-v1:" + (user?.id || "guest");
   const [loadedKey, setLoadedKey] = useState("");
-  const [tab, setTab] = useState<Tab>(() => { const requested = new URLSearchParams(window.location.search).get("tab"); return ["journal","collectibles","streaming","time","themes"].includes(requested || "") ? requested as Tab : "journal"; });
+  const [tab, setTab] = useState<Tab>(() => { const requested = new URLSearchParams(window.location.search).get("tab"); return ["journal","collection","collectibles","streaming","time","themes"].includes(requested || "") ? requested as Tab : "journal"; });
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalText, setJournalText] = useState("");
   const [journalVisibility, setJournalVisibility] = useState<"private" | "friends" | "public">("private");
@@ -78,10 +88,13 @@ export default function MySpacePage() {
   const [showcaseIntro, setShowcaseIntro] = useState("");
   const [showcaseMember, setShowcaseMember] = useState("OT5");
   const [showcaseFavourites, setShowcaseFavourites] = useState("");
+  const [showcaseShowCollection, setShowcaseShowCollection] = useState(true);
   const [showcaseShowCollectibles, setShowcaseShowCollectibles] = useState(true);
   const [showcaseSaving, setShowcaseSaving] = useState(false);
   const [showcaseMessage, setShowcaseMessage] = useState("");
   const [mood, setMood] = useState("💜 Inspired");
+  const [collection, setCollection] = useState<string[]>([]);
+  const [customCollectionItem, setCustomCollectionItem] = useState("");
   const [itemStatus, setItemStatus] = useState<Record<string, "have" | "dont_have" | "on_the_way" | "want">>({});
   const [activePlatform, setActivePlatform] = useState("youtube");
   const [zoneA, setZoneA] = useState("Asia/Kolkata");
@@ -100,6 +113,7 @@ export default function MySpacePage() {
   useEffect(() => {
     const saved = readSaved(storageKey);
     setJournal(saved.journal || []);
+    setCollection(saved.collection || []);
     setItemStatus(saved.itemStatus || {});
     setTheme(saved.theme || "galaxy");
     try { if (!localStorage.getItem("lykyou-space-tour-seen-v1:" + storageKey)) setTourStep(0); } catch { setTourStep(null); }
@@ -111,7 +125,7 @@ export default function MySpacePage() {
     window.addEventListener("lykyou-installed", handleInstalled);
     return () => { window.removeEventListener("lykyou-install-available", syncInstallPrompt); window.removeEventListener("lykyou-installed", handleInstalled); };
   }, [storageKey]);
-  useEffect(() => { if (loadedKey === storageKey) writeSaved(storageKey, { journal, itemStatus, theme }); }, [storageKey, loadedKey, journal, itemStatus, theme]);
+  useEffect(() => { if (loadedKey === storageKey) writeSaved(storageKey, { journal, collection, itemStatus, theme }); }, [storageKey, loadedKey, journal, collection, itemStatus, theme]);
   useEffect(() => {
     if (!user || !supabase || loadedKey !== storageKey) return;
     let active = true;
@@ -140,7 +154,7 @@ export default function MySpacePage() {
     if (!user || !supabase) { setShowcaseEnabled(false); setShowcaseIntro(""); setShowcaseMember("OT5"); setShowcaseFavourites(""); return; }
     let active = true;
     (async () => {
-      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collectibles").eq("user_id", user.id).maybeSingle();
+      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collection,show_collectibles,collection_items").eq("user_id", user.id).maybeSingle();
       if (!active) return;
       setShowcaseEnabled(Boolean(data?.enabled));
       setShowcaseIntro(data?.intro || "");
@@ -258,7 +272,8 @@ export default function MySpacePage() {
     const { error } = await supabase.from("member_space_showcase").upsert({
       user_id: user.id, enabled: showcaseEnabled, intro: showcaseIntro.trim(),
       featured_member: showcaseMember, favourites, show_favourites: true,
-      show_collectibles: showcaseShowCollectibles,
+      show_collection: showcaseShowCollection, show_collectibles: showcaseShowCollectibles,
+      collection_items: collection.slice(0, 60),
       owned_collectible_items: showcaseShowCollectibles ? collectibles.filter(item => itemStatus[item.id] === "have").map(item => item.title).slice(0, 60) : [],
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
@@ -290,7 +305,7 @@ export default function MySpacePage() {
   };
   const tour = [
     { title: "Welcome to your corner", text: "This is your personal space. Your journal and theme are saved on this device; your collectible statuses are saved to your account." },
-    { title: "Keep your fandom memories", text: "Write private journal entries and track the LYKN collectibles you own or want." },
+    { title: "Keep your fandom memories", text: "Write private journal entries and build a personal collection of the LYKN moments you love." },
     { title: "Track your collectibles", text: "Use the ready-made catalogue to mark items Have, Don't have or On the way." },
     { title: "Make Space yours", text: "Explore streaming guides, compare time zones, choose a theme and install the Space on your phone." },
   ];
@@ -305,11 +320,15 @@ export default function MySpacePage() {
       {showcaseMessage && <p className="auth-message">{showcaseMessage}</p>}
     </section>
     <nav className="my-space-tabs" aria-label="My LYKYOU Space sections">
-      {([["journal","Journal",NotebookPen],["collectibles","Collectibles",Library],["streaming","Streaming guides",Radio],["time","Time zones",Globe2],["themes","Theme studio",Palette]] as const).map(([key,label,Icon]) => <button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}><Icon size={16}/>{label}</button>)}
+      {([["journal","Journal",NotebookPen],["collection","My collection",Heart],["collectibles","Collectibles",Library],["streaming","Streaming guides",Radio],["time","Time zones",Globe2],["themes","Theme studio",Palette]] as const).map(([key,label,Icon]) => <button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}><Icon size={16}/>{label}</button>)}
     </nav>
     {tab==="journal" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">PRIVATE TO YOU</span><h2>Fandom journal</h2><p>Save the little moments you want to remember. These entries are not posted to the community.</p></div><span className="my-space-count">{journal.length} {journal.length===1?"entry":"entries"}</span></div>
       <form className="journal-compose" onSubmit={addJournal}><label>What's your fandom mood today?<select value={mood} onChange={e=>setMood(e.target.value)}><option>💜 Inspired</option><option>✨ Excited</option><option>🥹 Emotional</option><option>🎧 In my music era</option><option>🌙 Nostalgic</option><option>🫶 Grateful</option></select></label><label>Your entry<textarea rows={4} maxLength={3000} value={journalText} onChange={e=>setJournalText(e.target.value)} placeholder="A LYKN moment, a concert memory, a song you discovered, something that made you smile…"/></label><label>Who can see this entry?<select value={journalVisibility} onChange={e=>setJournalVisibility(e.target.value as any)}><option value="private">Only me (private)</option><option value="friends">My friends</option><option value="public">Everyone (public)</option></select></label><button className="button-primary" type="submit" disabled={!journalText.trim()}>Save journal entry <Bookmark size={15}/></button></form>
       <div className="journal-list">{journal.length===0?<div className="my-space-empty"><NotebookPen size={28}/><strong>Your journal starts here.</strong><span>Save a memory whenever you feel like it.</span></div>:journal.map(entry=><article className="journal-entry" key={entry.id}><div><span>{entry.mood}</span><time>{new Date(entry.date).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</time></div><p>{entry.text}</p><label className="journal-visibility-control">Visibility <select value={entry.visibility || "private"} onChange={e=>void updateJournalVisibility(entry,e.target.value as any)}><option value="private">Only me</option><option value="friends">Friends</option><option value="public">Everyone</option></select></label><button className="my-space-remove" onClick={()=>void deleteJournalEntry(entry)}>Delete entry</button></article>)}</div>
+    </section>}
+    {tab==="collection" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">YOUR PERSONAL FAVOURITES</span><h2>My LYKN collection</h2><p>Save the members, music, performances, series, events, photos and fandom memories that matter to you. Pick as many as you like.</p></div><span className="my-space-count">{collection.length} saved</span></div>
+      {collectionOptions.map(group=><div className="my-collection-group" key={group.group}><h3>{group.group}</h3><div className="my-collection-chips">{group.items.map(item=><button key={item} className={collection.includes(item)?"selected":""} onClick={()=>setCollection(v=>v.includes(item)?v.filter(x=>x!==item):[...v,item])}>{collection.includes(item)?<Check size={14}/>:<Heart size={14}/>} {item}</button>)}</div></div>)}
+      <div className="my-collection-group"><h3>Your own picks</h3><p>Add a favourite that's not listed above.</p><form className="my-collection-custom" onSubmit={e=>{e.preventDefault();const value=customCollectionItem.trim();if(value&&!collection.includes(value))setCollection(v=>[...v,value]);setCustomCollectionItem("");}}><input value={customCollectionItem} onChange={e=>setCustomCollectionItem(e.target.value)} maxLength={80} placeholder="Add your own favourite…"/><button type="submit" disabled={!customCollectionItem.trim()}>Add to collection</button></form>{collection.filter(item=>!collectionOptions.some(group=>group.items.includes(item))).length>0&&<div className="my-collection-chips">{collection.filter(item=>!collectionOptions.some(group=>group.items.includes(item))).map(item=><button key={item} className="selected" onClick={()=>setCollection(v=>v.filter(x=>x!==item))}><Check size={14}/>{item}<X size={12}/></button>)}</div>}</div>
     </section>}
     {tab==="collectibles" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">YOUR MERCH SHELF</span><h2>LYKN Collection Catalogue</h2><p>A growing catalogue of real LYKN merchandise from official releases, tours, concerts, GMMTV shop drops and event benefits. Mark the exact items you own or are waiting for.</p></div><span className="my-space-count">{haveCount} have · {wantCount} wanted</span></div>
       <div className="collectible-status-legend"><span><i className="status-have"/> Have</span><span><i className="status-want"/> Don't have</span><span><i className="status-way"/> On the way</span><span><i className="status-want"/> Want</span></div>
