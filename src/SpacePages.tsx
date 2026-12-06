@@ -1080,6 +1080,8 @@ function PublicMemberProfilePage({username}:{username:string}) {
   const [profileComments,setProfileComments]=useState<any[]>([]);
   const [gameAchievements,setGameAchievements]=useState<any[]>([]);
   const [memberBadges,setMemberBadges]=useState<any[]>([]);
+  const [spaceShowcase,setSpaceShowcase]=useState<any>(null);
+  const [sharedJournal,setSharedJournal]=useState<any[]>([]);
   const [commentText,setCommentText]=useState("");
   const [replyTo,setReplyTo]=useState<string|null>(null);
   const [replyText,setReplyText]=useState("");
@@ -1123,6 +1125,26 @@ function PublicMemberProfilePage({username}:{username:string}) {
     }
     void loadMemberBadges();return()=>{active=false;};
   },[profile?.id,profile?.profile_visibility]);
+  useEffect(()=>{
+    let active=true;
+    async function loadMySpaceShowcase(){
+      if(!supabase||!profile?.id||!["public","members"].includes(profile.profile_visibility)){
+        setSpaceShowcase(null);setSharedJournal([]);return;
+      }
+      const [{data:showcase},{data:journal}] = await Promise.all([
+        supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites")
+          .eq("user_id",profile.id).maybeSingle(),
+        supabase.from("member_space_journal").select("id,entry_date,mood,body,visibility")
+          .eq("user_id",profile.id).in("visibility",["friends","public"])
+          .order("entry_date",{ascending:false}).limit(6)
+      ]);
+      if(!active)return;
+      setSpaceShowcase(showcase?.enabled?showcase:null);
+      setSharedJournal(journal??[]);
+    }
+    void loadMySpaceShowcase();return()=>{active=false;};
+  },[profile?.id,profile?.profile_visibility]);
+
   useEffect(()=>{
     let active=true;
     async function loadAchievements(){
@@ -1183,6 +1205,11 @@ function PublicMemberProfilePage({username}:{username:string}) {
          <div className="my-space-bridge-copy"><span className="eyebrow">A LITTLE MORE ABOUT THIS LYKYOU</span><h3>{profile.display_name}'s My LYKYOU Space</h3><p>A dedicated fandom corner for their favourite members, music, series, concerts and memories. Their personal journal stays private.</p></div>
          <div className="my-space-bridge-preview"><span><Heart size={13}/> {profile.bias?.length?profile.bias.join(" · "):"Bias not shared"}</span><span><Music2 size={13}/> {profile.favourite_song||"Song not shared"}</span></div>
        </section>
+      {spaceShowcase&&<section className="profile-space-showcase">
+        <div className="profile-space-showcase-heading"><div><span className="eyebrow">MY LYKYOU SPACE</span><h3>{profile.display_name}'s fandom showcase</h3><p>{spaceShowcase.intro||"A collection of the fandom things they love."}</p></div><span className="profile-space-featured-member">{spaceShowcase.featured_member==="OT5"?"OT5":spaceShowcase.featured_member}</span></div>
+        {spaceShowcase.favourites?.length>0&&<div className="profile-space-favourites">{spaceShowcase.favourites.map((item:string)=><span key={item}>{item}</span>)}</div>}
+        {sharedJournal.length>0&&<div className="profile-space-shared-journal"><h4>Shared journal moments</h4>{sharedJournal.map((entry:any)=><article key={entry.id}><div><span>{entry.mood}</span><time>{new Date(entry.entry_date).toLocaleDateString()}</time></div><p>{entry.body}</p></article>)}</div>}
+      </section>}
       {profile.profile_visibility==="public"&&<section className="profile-achievement-history" aria-labelledby="public-achievement-title"><div className="profile-achievement-heading"><div><span className="eyebrow">GAMES · CHALLENGES · WEEKLY TOURNAMENTS</span><h3 id="public-achievement-title">Achievement history</h3><p>Public weekly game results shared by this LYKYOU.</p></div><Trophy size={24}/></div>{gameAchievements.length===0?<div className="profile-comment-empty">No public tournament results yet. Their Space achievements will appear here as they play.</div>:<div className="profile-achievement-list">{gameAchievements.map((item:any,index:number)=><article key={item.week_start+"-"+item.game_key+"-"+index}><span>✦</span><div><strong>{({quiz_arena:"LYKN Quiz Arena",word_games:"Word Games",emoji_decoder:"Emoji Decoder",this_or_that:"This or That"} as Record<string,string>)[item.game_key]||item.game_key}</strong><small>Week of {item.week_start} · {item.attempts} attempts</small></div><b>{item.best_score} pts</b></article>)}</div>}</section>}
       <section className="profile-guestbook" aria-labelledby="profile-guestbook-title">
         <div className="profile-guestbook-heading"><div><span className="eyebrow">A LITTLE NOTE FOR THIS LYKYOU</span><h3 id="profile-guestbook-title">Guestbook <span>{profileComments.length}</span></h3><p>Leave a kind message, say hello or reply to another fan.</p></div><MessageCircle size={24}/></div>
