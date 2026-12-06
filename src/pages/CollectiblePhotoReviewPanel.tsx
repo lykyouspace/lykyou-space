@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, ImagePlus, RefreshCw, ShieldAlert, X } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
+import "./my-space.css";
 
 type PendingPhoto = { id: string; collectible_id: string; uploader_id: string; storage_path: string; created_at: string; url: string; uploader: string };
 
