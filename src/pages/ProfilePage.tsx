@@ -318,7 +318,7 @@ export default function ProfilePage() {
         <section className="my-space-profile-bridge">
           <div className="my-space-bridge-icon"><Sparkles size={20}/></div>
           <div className="my-space-bridge-copy"><span className="eyebrow">YOUR FAN IDENTITY</span><h3>My LYKYOU Space</h3><p>Your profile introduces you. Your My LYKYOU Space is where your fandom personality gets room to shine — favourites, eras, series, concerts and memories.</p></div>
-          <button className="button-primary" onClick={() => navigate("/my-space")}>Open my Space <ArrowRight size={14}/></button>
+          <button className="button-primary" onClick={() => navigate("/my-space")}>Edit my Space <ArrowRight size={14}/></button><button className="button-outline" onClick={() => navigate("/members/"+encodeURIComponent(form.username))}>Preview public profile</button>
         </section>
         <section className="profile-achievement-history" aria-labelledby="my-profile-achievement-title">
           <div className="profile-achievement-heading"><div><span className="eyebrow">YOUR FANDOM JOURNEY</span><h3 id="my-profile-achievement-title">Achievement history</h3><p>Games, challenges and little wins you've recorded in Space.</p></div><Trophy size={24}/></div>
