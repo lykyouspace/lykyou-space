@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, Check, Save, UserRound, Camera, ImagePlus, MessageCircle, Send, Trophy, CalendarDays, ListChecks } from "lucide-react";
+import { ArrowRight, Check, Save, UserRound, Camera, ImagePlus, MessageCircle, Send, Trophy, CalendarDays, ListChecks, Sparkles, Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
@@ -315,6 +315,11 @@ export default function ProfilePage() {
           <div><small>FAVOURITE SONG</small><strong>{form.favourite_song || "Not added yet"}</strong></div>
           <div><small>FAVOURITE ERA</small><strong>{form.favourite_era || "Not added yet"}</strong></div>
         </div>
+        <section className="my-space-profile-bridge">
+          <div className="my-space-bridge-icon"><Sparkles size={20}/></div>
+          <div className="my-space-bridge-copy"><span className="eyebrow">YOUR FAN IDENTITY</span><h3>My LYKYOU Space</h3><p>Your profile introduces you. Your My LYKYOU Space is where your fandom personality gets room to shine — favourites, eras, series, concerts and memories.</p></div>
+          <button className="button-primary" onClick={() => navigate("/my-space")}>Open my Space <ArrowRight size={14}/></button>
+        </section>
         <section className="profile-achievement-history" aria-labelledby="my-profile-achievement-title">
           <div className="profile-achievement-heading"><div><span className="eyebrow">YOUR FANDOM JOURNEY</span><h3 id="my-profile-achievement-title">Achievement history</h3><p>Games, challenges and little wins you've recorded in Space.</p></div><Trophy size={24}/></div>
           <div className="profile-achievement-badges">
