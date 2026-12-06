@@ -4350,3 +4350,8 @@ body { min-width: 320px; overflow-x: hidden; }
 .admin-resource-buckets strong{color:#eee9ff}
 .admin-resource-footnote{margin:12px 0 0;color:var(--muted,#aaa5bd);font-size:10px;line-height:1.6}
 @media(max-width:620px){.admin-resource-grid{grid-template-columns:1fr}.admin-resource-buckets{grid-column:1}}
+
+.member-directory-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px;padding:6px;border:1px solid rgba(190,180,235,.16);border-radius:15px;background:rgba(18,16,39,.55)}
+.member-directory-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:10px 13px;background:transparent;color:var(--text-secondary,#b8b3cc);font:inherit;cursor:pointer}
+.member-directory-tabs button.active{background:rgba(167,139,250,.2);color:var(--text-primary,#fff)}
+.member-directory-tabs button span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.09);font-size:.75rem}
