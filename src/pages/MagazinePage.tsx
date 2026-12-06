@@ -239,7 +239,15 @@ export default function MagazinePage() {
     <section className="magazine-library">
       <div className="magazine-section-heading"><div><span className="magazine-eyebrow">THE COLLECTION</span><h2>Magazine library</h2><p>Browse every published edition and revisit earlier issues.</p></div><label className="magazine-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search issues…" aria-label="Search magazine issues"/></label></div>
       {loading ? <div className="magazine-empty"><Sparkles size={23}/><strong>Opening the magazine library…</strong></div>
-        : visibleIssues.length === 0 ? <div className="magazine-empty"><FileText size={25}/><strong>{isAdmin ? "Your magazine shelf is ready" : "The first issue is on its way"}</strong><p>{isAdmin ? "Add the first issue using the editorial desk above. No PDF upload to Space is needed." : "Published LYKYOU Magazine issues will appear here. Check back for the first edition."}</p></div>
+        : visibleIssues.length === 0 ? <div className="magazine-coming-soon">
+          <div className="magazine-coming-soon-art"><span>✦</span><strong>LYKYOU</strong><b>MAGAZINE</b><small>ISSUE 001 · IN THE MAKING</small></div>
+          <div className="magazine-coming-soon-copy"><span className="magazine-eyebrow">THE FIRST EDITION IS IN THE WORKS</span><h3>Something worth turning the page for.</h3>
+            <p>LYKYOU Magazine is being planned as a digital magazine made with LYKYOUs around the world. We're building the editorial team before opening the first issue for contributions.</p>
+            <div className="magazine-coming-soon-facts"><span><BookOpen size={15}/> English-language digital PDF</span><span><Users size={15}/> Worldwide LYKYOU contributors</span><span><ImageIcon size={15}/> Instagram previews</span></div>
+            <div className="magazine-coming-soon-issue"><small>FIRST ISSUE</small><strong>ISSUE 001 · LYKN GROUP COVER</strong><span>Interviews, fan stories, creative pages and community features are being shaped for the launch.</span></div>
+            <div className="magazine-coming-soon-status"><span className="magazine-status-pulse"/> Editorial team formation · In progress</div>
+          </div>
+        </div>
         : <div className="magazine-grid">{visibleIssues.map(issue => card(issue))}</div>}
     </section>
 
