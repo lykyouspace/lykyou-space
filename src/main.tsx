@@ -2,23 +2,17 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
+import { AuthProvider } from './lib/auth'
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault()
-  ;(window as any).__lykyouInstallPrompt = event
-  window.dispatchEvent(new Event('lykyou-install-available'))
-})
-window.addEventListener('appinstalled', () => {
-  ;(window as any).__lykyouInstallPrompt = null
-  window.dispatchEvent(new Event('lykyou-installed'))
-})
-
+// Temporarily disable PWA installation and remove any previously registered
+// service worker so the site remains browser-only while storage is limited.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+      .catch(() => undefined)
   })
 }
-import { AuthProvider } from './lib/auth'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
