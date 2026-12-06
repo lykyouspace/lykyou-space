@@ -155,7 +155,7 @@ export default function MySpacePage() {
   const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
   const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
   const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
-  const wantCount = Object.values(itemStatus).filter((value) => value === "want" || value === "dont_have").length;
+  const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
   const setCollectibleStatus = async (itemId: string, status: "have" | "dont_have" | "on_the_way" | "want") => {
     const next = itemStatus[itemId] === status ? undefined : status;
     setItemStatus(current => { const updated = { ...current }; if (next) updated[itemId] = next; else delete updated[itemId]; return updated; });
@@ -236,7 +236,7 @@ export default function MySpacePage() {
     {tab==="collectibles" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">YOUR MERCH SHELF</span><h2>LYKN Collection Catalogue</h2><p>A growing catalogue of real LYKN merchandise from official releases, tours, concerts, GMMTV shop drops and event benefits. Mark the exact items you own or are waiting for.</p></div><span className="my-space-count">{haveCount} have · {wantCount} wanted</span></div>
       <div className="collectible-status-legend"><span><i className="status-have"/> Have</span><span><i className="status-want"/> Don't have</span><span><i className="status-way"/> On the way</span><span><i className="status-want"/> Want</span></div>
       {collectiblePhotoMessage && <p className="collectible-photo-message" role="status">{collectiblePhotoMessage}</p>}
-      <div className="collectible-member-tabs" role="tablist" aria-label="Filter collectibles by member">{["ALL","WILLIAM","LEGO","NUT","HONG","TUI","GROUP"].map(member=><button key={member} role="tab" aria-selected={activeCollectibleMember===member} className={activeCollectibleMember===member?"active":""} onClick={()=>setActiveCollectibleMember(member)}>{member==="ALL"?"All items":member==="GROUP"?"Group / OT5":member}</button>)}</div>
+      <div className="collectible-member-tabs" role="tablist" aria-label="Filter collectibles by member">{["ALL","WILLIAM","WILLIAMEST","LEGO","NUT","HONG","TUI","GROUP"].map(member=><button key={member} role="tab" aria-selected={activeCollectibleMember===member} className={activeCollectibleMember===member?"active":""} onClick={()=>setActiveCollectibleMember(member)}>{member==="ALL"?"All items":member==="GROUP"?"Group / OT5":member}</button>)}</div>
       <div className="collectible-toolbar"><input value={searchCollectibles} onChange={e=>setSearchCollectibles(e.target.value)} placeholder="Search collectibles…"/><span>{filteredCollectibles.length} items</span></div>
       {filteredCollectibles.length===0 ? <div className="my-space-empty"><strong>No verified items in this section yet</strong><span>Member-specific products will be added here as their exact names, variants and images are confirmed.</span></div> :
       <div className="collectible-grid">{filteredCollectibles.map(item=><article className="collectible-card" key={item.id}>
