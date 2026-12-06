@@ -341,7 +341,7 @@ export default function AdminHQPage() {
         <div><Shield size={18}/><strong>{roles.length}</strong><span>Roles on your account</span></div>
       </div>
       {isOwner && <div className="admin-hq-section admin-resource-monitor">
-        <div className="admin-section-heading"><div><h3>Supabase resource monitor</h3><p>Live database and file-storage snapshot. New Space features are designed to use database records and external media links instead of uploads.</p></div><button className="button-outline button-small" onClick={() => void refreshResourceMetrics()} disabled={resourceLoading}><RefreshCw size={14}/> Refresh usage</button></div>
+        <div className="admin-section-heading"><div><h3>Supabase resource monitor</h3><p>Live database and file-storage snapshot, including community-contributed collectible photos.</p></div><button className="button-outline button-small" onClick={() => void refreshResourceMetrics()} disabled={resourceLoading}><RefreshCw size={14}/> Refresh usage</button></div>
         {resourceLoading && !resourceMetrics ? <p className="admin-muted">Checking resource usage…</p> : null}
         {resourceError && <p className="admin-muted">{resourceError}</p>}
         {resourceMetrics && <div className="admin-resource-grid">
