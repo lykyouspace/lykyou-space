@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
-import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
+import { Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
 import "./my-space.css";
 
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
