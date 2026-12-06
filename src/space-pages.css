@@ -4355,3 +4355,13 @@ body { min-width: 320px; overflow-x: hidden; }
 .member-directory-tabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:10px 13px;background:transparent;color:var(--text-secondary,#b8b3cc);font:inherit;cursor:pointer}
 .member-directory-tabs button.active{background:rgba(167,139,250,.2);color:var(--text-primary,#fff)}
 .member-directory-tabs button span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.09);font-size:.75rem}
+
+.group-card-activity{display:flex;flex-wrap:wrap;gap:7px 13px;margin:12px 0;color:var(--text-secondary,#b8b3cc);font-size:.76rem}
+.group-card-activity span{display:inline-flex;align-items:center;gap:5px}
+.group-activity-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0;padding:15px 17px;border:1px solid rgba(190,180,235,.16);border-radius:15px;background:rgba(18,16,39,.55)}
+.group-activity-strip>div:first-child{display:grid;gap:4px;min-width:0}
+.group-activity-strip strong{overflow-wrap:anywhere}
+.group-activity-strip small{color:var(--text-secondary,#b8b3cc)}
+.group-activity-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.group-activity-actions>span{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary,#b8b3cc);font-size:.82rem;white-space:nowrap}
+@media(max-width:620px){.group-activity-strip{align-items:flex-start;flex-direction:column}.group-activity-actions{width:100%;justify-content:space-between}}
