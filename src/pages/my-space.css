@@ -113,3 +113,5 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 
 .my-space-showcase-toggle-list{display:flex;flex-wrap:wrap;gap:12px 22px}
 .profile-space-showcase-list{margin-top:16px}.profile-space-showcase-list h4{margin:0 0 9px;font-size:.92rem}
+
+.profile-space-showcase-empty{margin:12px 0 0;padding:13px 15px;border:1px dashed rgba(190,180,235,.22);border-radius:12px;color:var(--text-secondary,#b8b3cc);font-size:.88rem}
