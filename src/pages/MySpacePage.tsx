@@ -154,8 +154,6 @@ export default function MySpacePage() {
   const filteredCollectibles = useMemo(() => collectibles.filter((item) => (activeCollectibleMember === "ALL" ? true : activeCollectibleMember === "GROUP" ? !item.member : item.member === activeCollectibleMember) && (item.title + " " + item.category + " " + item.era + " " + (item.member || "")).toLowerCase().includes(searchCollectibles.toLowerCase())), [searchCollectibles, activeCollectibleMember]);
   const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
   const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
-  const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
-  const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
   const setCollectibleStatus = async (itemId: string, status: "have" | "dont_have" | "on_the_way" | "want") => {
     const next = itemStatus[itemId] === status ? undefined : status;
     setItemStatus(current => { const updated = { ...current }; if (next) updated[itemId] = next; else delete updated[itemId]; return updated; });
