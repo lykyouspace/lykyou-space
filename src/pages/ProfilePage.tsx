@@ -316,7 +316,7 @@ export default function ProfilePage() {
           <div><small>FAVOURITE ERA</small><strong>{form.favourite_era || "Not added yet"}</strong></div>
         </div>
         <section className="my-space-profile-bridge">
-          <div className="my-space-bridge-icon"><Sparkles size={20}/></div>
+          <div className="my-space-bridge-icon"><img className="my-space-bridge-lykn-photo" src="/images/lykn-group-hero.webp" alt="LYKN group"/></div>
           <div className="my-space-bridge-copy"><span className="eyebrow">YOUR FAN IDENTITY</span><h3>My LYKYOU Space</h3><p>Your profile introduces you. Your My LYKYOU Space is where your fandom personality gets room to shine — favourites, eras, series, concerts and memories.</p></div>
           <button className="button-primary" onClick={() => navigate("/my-space")}>Edit my Space <ArrowRight size={14}/></button><button className="button-outline" onClick={() => navigate("/members/"+encodeURIComponent(form.username))}>Preview public profile</button>
         </section>
