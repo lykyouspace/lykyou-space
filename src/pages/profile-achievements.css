@@ -48,3 +48,7 @@
 .my-space-bridge-preview{display:grid;gap:8px;color:#d6cafa;font-size:10px}
 .my-space-bridge-preview span{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px){.my-space-profile-bridge,.public-my-space-bridge{grid-template-columns:auto minmax(0,1fr)}.my-space-profile-bridge>.button-primary,.my-space-bridge-preview{grid-column:1/-1}.my-space-profile-bridge>.button-primary{justify-content:center}}
+
+.my-space-bridge-icon{width:96px;height:84px;overflow:hidden;padding:0;background:rgba(196,181,253,.1);border-radius:14px}
+.my-space-bridge-lykn-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-width:700px){.my-space-bridge-icon{width:76px;height:76px}}
