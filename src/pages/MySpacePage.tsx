@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "../lib/auth";
-import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
+import { supabase } from "../lib/supabase";
+import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, ImagePlus, Library, NotebookPen, Palette, Radio, Sparkles, Upload, X } from "lucide-react";
 import "./my-space.css";
 
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
@@ -82,7 +83,7 @@ export default function MySpacePage() {
   const [mood, setMood] = useState("💜 Inspired");
   const [collection, setCollection] = useState<string[]>([]);
   const [customCollectionItem, setCustomCollectionItem] = useState("");
-  const [itemStatus, setItemStatus] = useState<Record<string, "have" | "want" | "on_the_way">>({});
+  const [itemStatus, setItemStatus] = useState<Record<string, "have" | "dont_have" | "on_the_way" | "want">>({});
   const [activePlatform, setActivePlatform] = useState("youtube");
   const [zoneA, setZoneA] = useState("Asia/Kolkata");
   const [zoneB, setZoneB] = useState("Asia/Bangkok");
@@ -93,6 +94,10 @@ export default function MySpacePage() {
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [searchCollectibles, setSearchCollectibles] = useState("");
   const [activeCollectibleMember, setActiveCollectibleMember] = useState("ALL");
+  const [collectiblePhotos, setCollectiblePhotos] = useState<Record<string, { id: string; url: string; uploader: string }[]>>({});
+  const [collectiblePhotoBusy, setCollectiblePhotoBusy] = useState<string | null>(null);
+  const [collectiblePhotoMessage, setCollectiblePhotoMessage] = useState("");
+  const [collectiblePhotoRefresh, setCollectiblePhotoRefresh] = useState(0);
   useEffect(() => {
     const saved = readSaved(storageKey);
     setJournal(saved.journal || []);
@@ -109,6 +114,37 @@ export default function MySpacePage() {
     return () => { window.removeEventListener("lykyou-install-available", syncInstallPrompt); window.removeEventListener("lykyou-installed", handleInstalled); };
   }, [storageKey]);
   useEffect(() => { if (loadedKey === storageKey) writeSaved(storageKey, { journal, collection, itemStatus, theme }); }, [storageKey, loadedKey, journal, collection, itemStatus, theme]);
+  useEffect(() => {
+    if (!supabase || !user) return;
+    let active = true;
+    (async () => {
+      const [{ data: statusRows }, { data: imageRows }] = await Promise.all([
+        supabase.from("collectible_member_status").select("collectible_id,status").eq("user_id", user.id),
+        supabase.from("collectible_image_uploads").select("id,collectible_id,uploader_id,storage_path,status").in("collectible_id", collectibles.map(item => item.id)).order("created_at", { ascending: false }),
+      ]);
+      if (!active) return;
+      if (statusRows) {
+        const remote = Object.fromEntries(statusRows.map((row: any) => [row.collectible_id, row.status]));
+        if (Object.keys(remote).length) setItemStatus(remote as any);
+        else {
+          const legacy = readSaved(storageKey).itemStatus || {};
+          const rows = Object.entries(legacy).filter(([id, status]: any) => collectibles.some(item => item.id === id) && ["have","want","on_the_way","dont_have"].includes(status)).map(([collectible_id,status]: any) => ({ user_id: user.id, collectible_id, status: status === "want" ? "dont_have" : status }));
+          if (rows.length) { await supabase.from("collectible_member_status").upsert(rows, { onConflict: "user_id,collectible_id" }); setItemStatus(Object.fromEntries(rows.map((row:any)=>[row.collectible_id,row.status])) as any); }
+        }
+      }
+      const approved = (imageRows || []).filter((row: any) => row.status === "approved");
+      const uploaderIds = [...new Set(approved.map((row: any) => row.uploader_id))];
+      const { data: profiles } = uploaderIds.length ? await supabase.from("profiles").select("id,username,display_name").in("id", uploaderIds) : { data: [] as any[] };
+      const profileNames = Object.fromEntries((profiles || []).map((profile: any) => [profile.id, profile.display_name || profile.username || "LYKYOU"]));
+      const grouped: Record<string, { id: string; url: string; uploader: string }[]> = {};
+      for (const row of approved) {
+        const { data: signed } = await supabase.storage.from("collectible-photos").createSignedUrl(row.storage_path, 3600);
+        if (signed?.signedUrl) (grouped[row.collectible_id] ||= []).push({ id: row.id, url: signed.signedUrl, uploader: profileNames[row.uploader_id] || "LYKYOU" });
+      }
+      if (active) setCollectiblePhotos(grouped);
+    })();
+    return () => { active = false; };
+  }, [user?.id, collectiblePhotoRefresh]);
   useEffect(() => {
     document.documentElement.dataset.spaceTheme = theme;
     return () => { document.documentElement.dataset.spaceTheme = "galaxy"; };
@@ -153,13 +189,16 @@ export default function MySpacePage() {
       <div className="my-collection-group"><h3>Your own picks</h3><p>Add a favourite that's not listed above.</p><form className="my-collection-custom" onSubmit={e=>{e.preventDefault();const value=customCollectionItem.trim();if(value&&!collection.includes(value))setCollection(v=>[...v,value]);setCustomCollectionItem("");}}><input value={customCollectionItem} onChange={e=>setCustomCollectionItem(e.target.value)} maxLength={80} placeholder="Add your own favourite…"/><button type="submit" disabled={!customCollectionItem.trim()}>Add to collection</button></form>{collection.filter(item=>!collectionOptions.some(group=>group.items.includes(item))).length>0&&<div className="my-collection-chips">{collection.filter(item=>!collectionOptions.some(group=>group.items.includes(item))).map(item=><button key={item} className="selected" onClick={()=>setCollection(v=>v.filter(x=>x!==item))}><Check size={14}/>{item}<X size={12}/></button>)}</div>}</div>
     </section>}
     {tab==="collectibles" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">YOUR MERCH SHELF</span><h2>LYKN Collection Catalogue</h2><p>A growing catalogue of real LYKN merchandise from official releases, tours, concerts, GMMTV shop drops and event benefits. Mark the exact items you own or are waiting for.</p></div><span className="my-space-count">{haveCount} have · {wantCount} wanted</span></div>
-      <div className="collectible-status-legend"><span><i className="status-have"/> Have</span><span><i className="status-want"/> Don't have</span><span><i className="status-way"/> On the way</span></div>
+      <div className="collectible-status-legend"><span><i className="status-have"/> Have</span><span><i className="status-want"/> Don't have</span><span><i className="status-way"/> On the way</span><span><i className="status-want"/> Want</span></div>
+      {collectiblePhotoMessage && <p className="collectible-photo-message" role="status">{collectiblePhotoMessage}</p>}
       <div className="collectible-member-tabs" role="tablist" aria-label="Filter collectibles by member">{["ALL","WILLIAM","LEGO","NUT","HONG","TUI","GROUP"].map(member=><button key={member} role="tab" aria-selected={activeCollectibleMember===member} className={activeCollectibleMember===member?"active":""} onClick={()=>setActiveCollectibleMember(member)}>{member==="ALL"?"All items":member==="GROUP"?"Group / OT5":member}</button>)}</div>
       <div className="collectible-toolbar"><input value={searchCollectibles} onChange={e=>setSearchCollectibles(e.target.value)} placeholder="Search collectibles…"/><span>{filteredCollectibles.length} items</span></div>
       {filteredCollectibles.length===0 ? <div className="my-space-empty"><strong>No verified items in this section yet</strong><span>Member-specific products will be added here as their exact names, variants and images are confirmed.</span></div> :
       <div className="collectible-grid">{filteredCollectibles.map(item=><article className="collectible-card" key={item.id}>
-        {item.images?.length ? <div className="collectible-image-gallery">{item.images.map((src,index)=><div className="collectible-image-frame" key={src}><img src={src} alt={item.title+" product view "+(index+1)} loading="lazy" onError={e=>{const frame=e.currentTarget.parentElement as HTMLElement|null;e.currentTarget.remove();if(frame)frame.classList.add("image-unavailable");}}/><span className="collectible-image-fallback">Product image unavailable</span></div>)}</div> : <div className="collectible-no-image">Product photo not verified</div>}
-        <div className="collectible-copy"><span className="collectible-item-type">{item.category} · {item.era}</span><h3>{item.title}</h3><p>{item.note}</p><div className="collectible-source"><span>{item.verification}</span></div><div className="collectible-status-buttons">{([["have","Have"],["want","Don't have"],["on_the_way","On the way"]] as const).map(([value,label])=><button key={value} className={itemStatus[item.id]===value?"selected "+value:""} onClick={()=>setItemStatus(v=>({...v,[item.id]:v[item.id]===value?undefined:value} as any))}>{itemStatus[item.id]===value&&<Check size={12}/>} {label}</button>)}</div></div></article>)}</div>}
+        {(item.images?.length || collectiblePhotos[item.id]?.length) ? <div className="collectible-image-gallery">{[...(item.images || []).map((url,index)=>({id:"official-"+index,url,uploader:"Official reference"})),...(collectiblePhotos[item.id] || [])].map((photo,index)=><div className="collectible-image-frame" key={photo.id}><img src={photo.url} alt={item.title+" photo "+(index+1)} loading="lazy"/><span className="collectible-photo-credit">{photo.uploader}</span></div>)}</div> : <div className="collectible-no-image">No community photo yet — be the first to add one</div>}
+        <div className="collectible-copy"><span className="collectible-item-type">{item.category} · {item.era}</span><h3>{item.title}</h3><p>{item.note}</p><div className="collectible-source"><span>{item.verification}</span></div>
+        <label className="collectible-upload-button"><ImagePlus size={14}/>{collectiblePhotoBusy===item.id?"Uploading…":"Add a community photo"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={collectiblePhotoBusy!==null} onChange={event=>{const file=event.target.files?.[0];if(file)void uploadCollectiblePhoto(item.id,file);event.currentTarget.value="";}}/></label>
+        <div className="collectible-status-buttons">{([["have","Have"],["dont_have","Don't have"],["on_the_way","On the way"],["want","Want"]] as const).map(([value,label])=><button key={value} className={itemStatus[item.id]===value?"selected "+value:""} onClick={()=>void setCollectibleStatus(item.id,value)}>{itemStatus[item.id]===value&&<Check size={12}/>} {label}</button>)}</div></div></article>)}</div>}
       <p className="my-space-footnote">Catalogue policy: only named LYKN products or event items with a documented LYKN connection belong here. GMMTV-wide merchandise is not automatically LYKN merchandise. Random-card designs, poster editions, album inclusions and event benefits will be listed separately only when the exact contents can be verified. Product availability changes; this is a collection tracker, not a live stock feed.</p>
     </section>}
     {tab==="streaming" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">INTERNATIONAL + THAILAND</span><h2>Streaming guide centre</h2><p>Choose a platform for a focused guide. Availability and chart rules can differ by region.</p></div><span className="my-space-count">7 platform guides</span></div>
