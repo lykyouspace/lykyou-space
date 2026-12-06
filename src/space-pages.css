@@ -4597,3 +4597,63 @@ html[data-space-theme="daylight"] .space-pages :is(button,.button-primary,.butto
 html[data-space-theme="daylight"] .space-pages :is(.button-primary,.nav-link.active){
   background-color:#e5def8!important;
 }
+
+
+/* Apply the selected Theme Studio palette to the complete shared Space shell and every route. */
+html[data-space-theme] body,
+html[data-space-theme] #root{min-height:100%;background:var(--space-page-bg,#080b1b)}
+html[data-space-theme] .space-pages{
+  --space-page-bg:#080b1b;
+  --space-surface:#151a31;
+  --space-surface-raised:#202642;
+  --space-border:rgba(169,157,255,.2);
+  --space-text:#f5f3ff;
+  --space-muted:#a9abd0;
+  color:var(--space-text)!important;
+  background:var(--space-page-bg)!important;
+  min-height:100vh;
+}
+html[data-space-theme="galaxy"] .space-pages{--space-page-bg:#080b1b;--space-surface:#151a31;--space-surface-raised:#202642;--space-border:rgba(169,157,255,.2);--space-text:#f5f3ff;--space-muted:#a9abd0}
+html[data-space-theme="lavender"] .space-pages{--space-page-bg:#130e24;--space-surface:#241b3a;--space-surface-raised:#302449;--space-border:rgba(203,181,255,.24);--space-text:#f8f1ff;--space-muted:#c0b3d9}
+html[data-space-theme="mint"] .space-pages{--space-page-bg:#071b1b;--space-surface:#102d2c;--space-surface-raised:#19403d;--space-border:rgba(125,211,199,.24);--space-text:#eafff8;--space-muted:#a9d0c8}
+html[data-space-theme="rose"] .space-pages{--space-page-bg:#1c101e;--space-surface:#301c32;--space-surface-raised:#402442;--space-border:rgba(245,168,209,.23);--space-text:#fff1f8;--space-muted:#d0adc5}
+html[data-space-theme="daylight"] .space-pages{--space-page-bg:#eeedf7;--space-surface:#fff;--space-surface-raised:#e5e2f1;--space-border:rgba(81,67,130,.18);--space-text:#29263e;--space-muted:#686783}
+
+/* Shared layout regions */
+html[data-space-theme] .space-pages :is(.page-content,.home-page,.community-page,.universe-page,.fandom-hub-page,.fun-zone-page,.music-library-page,.music-hub-page,.magazine-page,.profile-page,.groups-page,.member-tools-page,.settings-page,.admin-hq-page){background:transparent!important;color:var(--space-text)!important}
+html[data-space-theme] .space-pages :is(.sidebar,.topbar,.right-rail,.mobile-bar,.more-drawer){background:var(--space-surface)!important;color:var(--space-text)!important;border-color:var(--space-border)!important}
+html[data-space-theme] .space-pages :is(.rail-card,.rail-section,.quick-card,.post-card,.composer,.side-panel,.schedule-preview,.member-card,.update-card,.my-space-panel,.journal-entry,.journal-compose,.collectible-card,.streaming-guide-detail,.theme-choice,.achievement-group,.universe-content-card,.universe-group-card,.universe-member-card,.group-card,.event-card,.project-card,.campaign-card,.game-card,.quiz-card,.activity-card,.settings-card,.profile-panel,.profile-card,.message-card,.notification-card,.bookmark-card,.magazine-card,.music-video-card,.music-video-copy,.fun-card,.fun-game-card,.fandom-hub-card,.hub-card,.timeline-card,.member-profile-card){background:var(--space-surface)!important;color:var(--space-text)!important;border-color:var(--space-border)!important}
+html[data-space-theme] .space-pages :is(.panel,.section-panel,.content-panel,.feature-card,.info-card,.stat-card,.tool-card,.form-card,.empty-card){background:var(--space-surface-raised)!important;color:var(--space-text)!important;border-color:var(--space-border)!important}
+html[data-space-theme] .space-pages :is(h1,h2,h3,h4,h5,h6,strong,b,.panel-title,.section-heading,.breadcrumb,.post-author,.member-card-title,.card-title){color:var(--space-text)}
+html[data-space-theme] .space-pages :is(p,small,label,li,dd,dt,figcaption,.eyebrow,.muted,.text-muted,.admin-muted,.post-copy,.section-heading p,.card-description,.member-card p,.update-body p,.empty-state,.empty-state p){color:var(--space-muted)}
+html[data-space-theme] .space-pages :is(a,.text-link,.nav-link,.button-quiet){color:var(--space-link,#cbbaff)}
+html[data-space-theme="galaxy"] .space-pages{--space-link:#cbbaff}
+html[data-space-theme="lavender"] .space-pages{--space-link:#e1caff}
+html[data-space-theme="mint"] .space-pages{--space-link:#9be6d6}
+html[data-space-theme="rose"] .space-pages{--space-link:#ffc0dc}
+html[data-space-theme="daylight"] .space-pages{--space-link:#59458f}
+html[data-space-theme] .space-pages :is(input,textarea,select,option){background:var(--space-surface-raised)!important;color:var(--space-text)!important;border-color:var(--space-border)!important}
+html[data-space-theme] .space-pages :is(input,textarea,select)::placeholder{color:var(--space-muted)!important;opacity:1}
+html[data-space-theme] .space-pages :is(button,.button-primary,.button-outline,.icon-button){color:var(--space-text)}
+html[data-space-theme="daylight"] .space-pages :is(.hero-banner,.universe-banner,.fun-hero,.welcome-card,.sidebar-promo){color:#29263e!important}
+html[data-space-theme="daylight"] .space-pages :is(.hero-banner,.universe-banner,.fun-hero,.welcome-card,.sidebar-promo) :is(h1,h2,h3,h4,p,span,strong,.eyebrow){color:#29263e!important}
+
+/* Project Alpha New Clan — LYKN feature videos */
+.project-alpha-lykn-feature{margin:30px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--line,rgba(190,180,235,.2));border-radius:22px;background:linear-gradient(135deg,rgba(124,58,237,.13),rgba(3,77,77,.13)),var(--panel,#151a31)}
+.project-alpha-lykn-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.project-alpha-lykn-heading h3{margin:5px 0 7px;font:750 clamp(20px,2.5vw,27px) Poppins,sans-serif;color:var(--soft,#f2edff)}
+.project-alpha-lykn-heading p{margin:0;color:var(--muted,#a9abd0);font-size:13px;line-height:1.6}
+.project-alpha-lykn-mark{flex:none;padding:8px 12px;border-radius:99px;background:rgba(167,139,250,.13);color:var(--purple,#c4b5fd);font-size:10px;font-weight:800}
+.project-alpha-lykn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.project-alpha-lykn-video-card{overflow:hidden;min-width:0;border:1px solid var(--line,rgba(190,180,235,.17));border-radius:16px;background:var(--panel2,#202642)}
+.project-alpha-lykn-video-card .music-video-thumb{width:100%;aspect-ratio:16/9;border:0;border-radius:0}
+.project-alpha-lykn-video-copy{padding:15px 16px 17px}
+.project-alpha-lykn-video-copy h4{margin:5px 0 7px;color:var(--soft,#f2edff);font:750 16px Poppins,sans-serif}
+.project-alpha-lykn-video-copy p{margin:0 0 12px;color:var(--muted,#a9abd0);font-size:12px;line-height:1.6}
+.project-alpha-lykn-video-copy a{display:inline-flex;align-items:center;gap:6px;color:var(--purple,#c4b5fd);font-size:11px;font-weight:750;text-decoration:none}
+.project-alpha-lykn-credit{margin:12px 0 0;color:var(--muted,#a9abd0);font-size:10px}
+html[data-space-theme="daylight"] .project-alpha-lykn-feature{background:linear-gradient(135deg,#eee8fb,#e2f1ed);border-color:#d8d2e9}
+html[data-space-theme="daylight"] .project-alpha-lykn-heading h3,html[data-space-theme="daylight"] .project-alpha-lykn-video-copy h4{color:#29263e}
+html[data-space-theme="daylight"] .project-alpha-lykn-heading p,html[data-space-theme="daylight"] .project-alpha-lykn-video-copy p,html[data-space-theme="daylight"] .project-alpha-lykn-credit{color:#625d78}
+html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff;border-color:#d8d2e9}
+@media(max-width:700px){.project-alpha-lykn-heading{display:block}.project-alpha-lykn-mark{display:inline-flex;margin-top:12px}.project-alpha-lykn-grid{grid-template-columns:1fr}}
