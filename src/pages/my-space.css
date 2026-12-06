@@ -58,3 +58,11 @@ html[data-space-theme="daylight"] .space-pages .page-content{color:#29263e}
 .collectible-image-frame img{width:100%;height:100%;object-fit:contain;display:block}
 .collectible-image-frame.image-unavailable{background:linear-gradient(145deg,#242d49,#202039);color:#b9b1d8;font-size:10px;text-align:center;padding:8px}
 .collectible-image-frame.image-unavailable .collectible-image-fallback{display:block;position:static}
+
+
+.my-collection-custom{display:flex;gap:8px;margin:10px 0 12px}
+.my-collection-custom input{flex:1;min-width:0;padding:10px 12px;border:1px solid #b8a2ff40;border-radius:10px;background:#111829;color:#f3efff;font:inherit;font-size:11px}
+.my-collection-custom button{padding:9px 13px;border:1px solid #b8a2ff66;border-radius:10px;background:#352d55;color:#f4efff;font-size:10px;font-weight:750}
+.my-collection-custom button:disabled{opacity:.45;cursor:not-allowed}
+.my-collection-group>p{font-size:10px;color:#999db8;margin:4px 0 8px}
+@media(max-width:560px){.my-collection-custom{flex-direction:column}.my-collection-custom button{width:100%}}
