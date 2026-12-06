@@ -105,7 +105,7 @@ export default function GroupDetailPage({slug}:{slug:string}){
   {error&&<div className="auth-message error">{error}</div>}{notice&&<div className="auth-message success">{notice}</div>}
   <nav className="group-detail-tabs" aria-label="Group sections">{tabs.map(([id,label])=><button key={id} className={activeTab===id?"active":""} onClick={()=>tabsContent(id)}>{label}</button>)}</nav>
   <section className="group-activity-strip" aria-label="Group latest activity">
-   <div><span className="eyebrow">LATEST GROUP UPDATE</span><strong>{announcements[0]?.title || projects[0]?.title || "This group is ready for its first update"}</strong><small>{announcements[0]?.created_at ? "Announcement · "+new Date(announcements[0].created_at).toLocaleDateString() : projects[0]?.created_at ? "Project workspace" : "Start a conversation or share the first update"}</small></div>
+   <div><span className="eyebrow">LATEST GROUP UPDATE</span><strong>{announcements[0]?.title || projects[0]?.title || "This group is ready for its first update"}</strong><small>{announcements[0]?.created_at ? "Announcement · "+new Date(announcements[0].created_at).toLocaleDateString() : projects.length ? "Project workspace" : "Start a conversation or share the first update"}</small></div>
    <div className="group-activity-actions"><span><Users size={14}/>{members.length} members</span><button className="button-outline button-small" onClick={()=>setActiveTab("announcements")}>Open announcements</button></div>
   </section>
   {status!=="active"&&<div className="group-preview-note">You're viewing the group preview. Request to join to access its activities, members and progress.</div>}
