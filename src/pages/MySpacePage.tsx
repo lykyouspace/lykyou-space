@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "../lib/auth";
 import { supabase } from "../lib/supabase";
-import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, ImagePlus, Library, NotebookPen, Palette, Radio, Sparkles, Upload, X } from "lucide-react";
+import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Heart, ImagePlus, Library, NotebookPen, Palette, Radio, Sparkles, X } from "lucide-react";
 import "./my-space.css";
 
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
@@ -154,6 +154,51 @@ export default function MySpacePage() {
   const filteredCollectibles = useMemo(() => collectibles.filter((item) => (activeCollectibleMember === "ALL" ? true : activeCollectibleMember === "GROUP" ? !item.member : item.member === activeCollectibleMember) && (item.title + " " + item.category + " " + item.era + " " + (item.member || "")).toLowerCase().includes(searchCollectibles.toLowerCase())), [searchCollectibles, activeCollectibleMember]);
   const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
   const wantCount = Object.values(itemStatus).filter((value) => value === "want").length;
+  const haveCount = Object.values(itemStatus).filter((value) => value === "have").length;
+  const wantCount = Object.values(itemStatus).filter((value) => value === "want" || value === "dont_have").length;
+  const setCollectibleStatus = async (itemId: string, status: "have" | "dont_have" | "on_the_way" | "want") => {
+    const next = itemStatus[itemId] === status ? undefined : status;
+    setItemStatus(current => { const updated = { ...current }; if (next) updated[itemId] = next; else delete updated[itemId]; return updated; });
+    if (!supabase || !user) return;
+    if (next) {
+      const { error } = await supabase.from("collectible_member_status").upsert({ user_id: user.id, collectible_id: itemId, status: next, updated_at: new Date().toISOString() }, { onConflict: "user_id,collectible_id" });
+      if (error) setCollectiblePhotoMessage("Could not save your collection status: " + error.message);
+    } else {
+      const { error } = await supabase.from("collectible_member_status").delete().eq("user_id", user.id).eq("collectible_id", itemId);
+      if (error) setCollectiblePhotoMessage("Could not clear your collection status: " + error.message);
+    }
+  };
+  const uploadCollectiblePhoto = async (itemId: string, file?: File) => {
+    if (!file || !supabase || !user) { setCollectiblePhotoMessage("Please sign in to contribute a catalogue photo."); return; }
+    if (!file.type.startsWith("image/")) { setCollectiblePhotoMessage("Choose a JPG, PNG or WebP image."); return; }
+    setCollectiblePhotoBusy(itemId); setCollectiblePhotoMessage("");
+    try {
+      let uploadFile = file;
+      if (typeof createImageBitmap === "function") {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1500 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image could not be prepared.");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Image compression failed.")), "image/webp", 0.82));
+        uploadFile = new File([blob], "collectible.webp", { type: "image/webp" });
+      }
+      if (uploadFile.size > 2 * 1024 * 1024) throw new Error("This image is still over 2 MB. Please choose a smaller image.");
+      const path = "submissions/" + user.id + "/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("collectible-photos").upload(path, uploadFile, { contentType: uploadFile.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const { error: rowError } = await supabase.from("collectible_image_uploads").insert({ collectible_id: itemId, uploader_id: user.id, storage_path: path, status: "pending" });
+      if (rowError) { await supabase.storage.from("collectible-photos").remove([path]); throw rowError; }
+      setCollectiblePhotoMessage("Photo submitted. It will appear for everyone after a moderator approves it.");
+      setCollectiblePhotoRefresh(value => value + 1);
+    } catch (error: any) {
+      setCollectiblePhotoMessage(error?.message || "Photo upload failed. Please try again.");
+    } finally { setCollectiblePhotoBusy(null); }
+  };
   const addJournal = (event: FormEvent) => {
     event.preventDefault();
     if (!journalText.trim()) return;
