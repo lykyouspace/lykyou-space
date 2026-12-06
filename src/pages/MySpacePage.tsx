@@ -6,7 +6,7 @@ import { BookHeart, Bookmark, Check, ChevronRight, Clock3, Download, Globe2, Hea
 import "./my-space.css";
 
 type Tab = "journal" | "collection" | "collectibles" | "streaming" | "time" | "themes";
-type JournalEntry = { id: string; date: string; mood: string; text: string };
+type JournalEntry = { id: string; date: string; mood: string; text: string; visibility?: "private" | "friends" | "public" };
 type Collectible = { id: string; title: string; category: string; era: string; note: string; source: string; sourceUrl: string; verification: string; images?: string[]; member?: string };
 const officialShop = "https://shop.gmm-tv.com/";
 const collectibles: Collectible[] = [
@@ -83,6 +83,13 @@ export default function MySpacePage() {
   const [tab, setTab] = useState<Tab>(() => { const requested = new URLSearchParams(window.location.search).get("tab"); return ["journal","collection","collectibles","streaming","time","themes"].includes(requested || "") ? requested as Tab : "journal"; });
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalText, setJournalText] = useState("");
+  const [journalVisibility, setJournalVisibility] = useState<"private" | "friends" | "public">("private");
+  const [showcaseEnabled, setShowcaseEnabled] = useState(false);
+  const [showcaseIntro, setShowcaseIntro] = useState("");
+  const [showcaseMember, setShowcaseMember] = useState("OT5");
+  const [showcaseFavourites, setShowcaseFavourites] = useState("");
+  const [showcaseSaving, setShowcaseSaving] = useState(false);
+  const [showcaseMessage, setShowcaseMessage] = useState("");
   const [mood, setMood] = useState("💜 Inspired");
   const [collection, setCollection] = useState<string[]>([]);
   const [customCollectionItem, setCustomCollectionItem] = useState("");
@@ -117,6 +124,44 @@ export default function MySpacePage() {
     return () => { window.removeEventListener("lykyou-install-available", syncInstallPrompt); window.removeEventListener("lykyou-installed", handleInstalled); };
   }, [storageKey]);
   useEffect(() => { if (loadedKey === storageKey) writeSaved(storageKey, { journal, collection, itemStatus, theme }); }, [storageKey, loadedKey, journal, collection, itemStatus, theme]);
+  useEffect(() => {
+    if (!user || !supabase || loadedKey !== storageKey) return;
+    let active = true;
+    (async () => {
+      const { data: remoteRows, error } = await supabase.from("member_space_journal")
+        .select("id,entry_date,mood,body,visibility").eq("user_id", user.id)
+        .order("entry_date", { ascending: false });
+      if (!active || error) return;
+      if (remoteRows && remoteRows.length) {
+        setJournal(remoteRows.map((row: any) => ({ id: row.id, date: row.entry_date, mood: row.mood, text: row.body, visibility: row.visibility })));
+      } else {
+        const legacy = readSaved(storageKey).journal || [];
+        const payload = legacy.map((entry: any) => ({
+          user_id: user.id, entry_date: entry.date || new Date().toISOString(),
+          mood: entry.mood || "💜 Inspired", body: String(entry.text || "").slice(0, 3000), visibility: "private",
+        })).filter((entry: any) => entry.body.trim());
+        if (payload.length) {
+          const { data: imported } = await supabase.from("member_space_journal").insert(payload).select("id,entry_date,mood,body,visibility");
+          if (active && imported) setJournal(imported.map((row: any) => ({ id: row.id, date: row.entry_date, mood: row.mood, text: row.body, visibility: row.visibility })));
+        }
+      }
+    })();
+    return () => { active = false; };
+  }, [user?.id, loadedKey, storageKey]);
+  useEffect(() => {
+    if (!user || !supabase) { setShowcaseEnabled(false); setShowcaseIntro(""); setShowcaseMember("OT5"); setShowcaseFavourites(""); return; }
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites").eq("user_id", user.id).maybeSingle();
+      if (!active) return;
+      setShowcaseEnabled(Boolean(data?.enabled));
+      setShowcaseIntro(data?.intro || "");
+      setShowcaseMember(data?.featured_member || "OT5");
+      setShowcaseFavourites((data?.favourites || []).join(", "));
+    })();
+    return () => { active = false; };
+  }, [user?.id]);
+
   useEffect(() => {
     if (!supabase || !user) return;
     let active = true;
@@ -200,11 +245,45 @@ export default function MySpacePage() {
       setCollectiblePhotoMessage(error?.message || "Photo upload failed. Please try again.");
     } finally { setCollectiblePhotoBusy(null); }
   };
-  const addJournal = (event: FormEvent) => {
+  const addJournal = async (event: FormEvent) => {
     event.preventDefault();
     if (!journalText.trim()) return;
-    setJournal((current) => [{ id: String(Date.now()), date: new Date().toISOString(), mood, text: journalText.trim() }, ...current]);
+    const entry = { date: new Date().toISOString(), mood, text: journalText.trim(), visibility: journalVisibility };
+    if (user && supabase) {
+      const { data, error } = await supabase.from("member_space_journal")
+        .insert({ user_id: user.id, entry_date: entry.date, mood: entry.mood, body: entry.text, visibility: entry.visibility })
+        .select("id,entry_date,mood,body,visibility").single();
+      if (error) { setShowcaseMessage("Journal entry could not be synced: " + error.message); return; }
+      setJournal((current) => [{ id: data.id, date: data.entry_date, mood: data.mood, text: data.body, visibility: data.visibility }, ...current]);
+    } else {
+      setJournal((current) => [{ id: String(Date.now()), ...entry }, ...current]);
+    }
     setJournalText("");
+  };
+  const saveShowcase = async () => {
+    if (!user || !supabase) return;
+    setShowcaseSaving(true); setShowcaseMessage("");
+    const favourites = showcaseFavourites.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 10);
+    const { error } = await supabase.from("member_space_showcase").upsert({
+      user_id: user.id, enabled: showcaseEnabled, intro: showcaseIntro.trim(),
+      featured_member: showcaseMember, favourites, show_favourites: true, updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    setShowcaseMessage(error ? "Showcase could not be saved: " + error.message : "Your public showcase has been updated.");
+    setShowcaseSaving(false);
+  };
+  const updateJournalVisibility = async (entry: JournalEntry, visibility: "private" | "friends" | "public") => {
+    if (user && supabase) {
+      const { error } = await supabase.from("member_space_journal").update({ visibility }).eq("id", entry.id).eq("user_id", user.id);
+      if (error) { setShowcaseMessage("Journal privacy could not be updated: " + error.message); return; }
+    }
+    setJournal((current) => current.map((item) => item.id === entry.id ? { ...item, visibility } : item));
+  };
+  const deleteJournalEntry = async (entry: JournalEntry) => {
+    if (user && supabase) {
+      const { error } = await supabase.from("member_space_journal").delete().eq("id", entry.id).eq("user_id", user.id);
+      if (error) { setShowcaseMessage("Journal entry could not be deleted: " + error.message); return; }
+    }
+    setJournal((current) => current.filter((item) => item.id !== entry.id));
   };
   const completeTour = () => { try { localStorage.setItem("lykyou-space-tour-seen-v1:" + storageKey, "yes"); } catch { /* Tour can still be dismissed without storage. */ } setTourStep(null); };
   const timeFor = (zone: string) => new Intl.DateTimeFormat("en-IN", { timeZone: zone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(new Date(clockTick));
@@ -223,12 +302,20 @@ export default function MySpacePage() {
   ];
   return <div className="my-space-page">
     <header className="my-space-hero"><div><span className="eyebrow">YOUR PERSONAL CORNER</span><h1>My LYKYOU <em>Space</em></h1><p>A little place for your memories, favourites, collections and fandom routines.</p><div className="my-space-local-note"><Sparkles size={14}/> Your personal fandom corner</div></div><div className="my-space-hero-art"><BookHeart size={54}/><span>✦ YOUR CORNER ✦</span></div></header>
+    <section className="my-space-panel my-space-showcase-editor">
+      <div className="my-space-section-heading"><div><span className="eyebrow">YOUR PUBLIC PROFILE</span><h2>My LYKYOU Space showcase</h2><p>Choose what other LYKYOUs can see. Your journal stays separate and private unless you share an individual entry.</p></div><span className="my-space-count">{showcaseEnabled ? "Visible on profile" : "Hidden"}</span></div>
+      <label className="my-space-showcase-toggle"><input type="checkbox" checked={showcaseEnabled} onChange={(e) => setShowcaseEnabled(e.target.checked)}/> Show my fandom showcase on my public profile</label>
+      <label>Showcase introduction<textarea rows={2} maxLength={500} value={showcaseIntro} onChange={(e) => setShowcaseIntro(e.target.value)} placeholder="A little about your LYKN journey, fandom interests or what you love sharing…"/></label>
+      <div className="my-space-showcase-fields"><label>Featured member<select value={showcaseMember} onChange={(e) => setShowcaseMember(e.target.value)}><option value="OT5">OT5</option><option>WILLIAM</option><option>LEGO</option><option>NUT</option><option>HONG</option><option>TUI</option></select></label><label>Favourite things (comma-separated)<input value={showcaseFavourites} onChange={(e) => setShowcaseFavourites(e.target.value)} maxLength={500} placeholder="Favourite stage, series, song, era…"/></label></div>
+      <button className="button-primary" onClick={() => void saveShowcase()} disabled={showcaseSaving}>{showcaseSaving ? "Saving…" : "Save public showcase"}</button>
+      {showcaseMessage && <p className="auth-message">{showcaseMessage}</p>}
+    </section>
     <nav className="my-space-tabs" aria-label="My LYKYOU Space sections">
       {([["journal","Journal",NotebookPen],["collection","My collection",Heart],["collectibles","Collectibles",Library],["streaming","Streaming guides",Radio],["time","Time zones",Globe2],["themes","Theme studio",Palette]] as const).map(([key,label,Icon]) => <button key={key} className={tab===key?"active":""} onClick={()=>setTab(key)}><Icon size={16}/>{label}</button>)}
     </nav>
     {tab==="journal" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">PRIVATE TO YOU</span><h2>Fandom journal</h2><p>Save the little moments you want to remember. These entries are not posted to the community.</p></div><span className="my-space-count">{journal.length} {journal.length===1?"entry":"entries"}</span></div>
-      <form className="journal-compose" onSubmit={addJournal}><label>What's your fandom mood today?<select value={mood} onChange={e=>setMood(e.target.value)}><option>💜 Inspired</option><option>✨ Excited</option><option>🥹 Emotional</option><option>🎧 In my music era</option><option>🌙 Nostalgic</option><option>🫶 Grateful</option></select></label><label>Your entry<textarea rows={4} maxLength={3000} value={journalText} onChange={e=>setJournalText(e.target.value)} placeholder="A LYKN moment, a concert memory, a song you discovered, something that made you smile…"/></label><button className="button-primary" type="submit" disabled={!journalText.trim()}>Save journal entry <Bookmark size={15}/></button></form>
-      <div className="journal-list">{journal.length===0?<div className="my-space-empty"><NotebookPen size={28}/><strong>Your journal starts here.</strong><span>Save a memory whenever you feel like it.</span></div>:journal.map(entry=><article className="journal-entry" key={entry.id}><div><span>{entry.mood}</span><time>{new Date(entry.date).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</time></div><p>{entry.text}</p><button className="my-space-remove" onClick={()=>setJournal(v=>v.filter(item=>item.id!==entry.id))}>Delete entry</button></article>)}</div>
+      <form className="journal-compose" onSubmit={addJournal}><label>What's your fandom mood today?<select value={mood} onChange={e=>setMood(e.target.value)}><option>💜 Inspired</option><option>✨ Excited</option><option>🥹 Emotional</option><option>🎧 In my music era</option><option>🌙 Nostalgic</option><option>🫶 Grateful</option></select></label><label>Your entry<textarea rows={4} maxLength={3000} value={journalText} onChange={e=>setJournalText(e.target.value)} placeholder="A LYKN moment, a concert memory, a song you discovered, something that made you smile…"/></label><label>Who can see this entry?<select value={journalVisibility} onChange={e=>setJournalVisibility(e.target.value as any)}><option value="private">Only me (private)</option><option value="friends">My friends</option><option value="public">Everyone (public)</option></select></label><button className="button-primary" type="submit" disabled={!journalText.trim()}>Save journal entry <Bookmark size={15}/></button></form>
+      <div className="journal-list">{journal.length===0?<div className="my-space-empty"><NotebookPen size={28}/><strong>Your journal starts here.</strong><span>Save a memory whenever you feel like it.</span></div>:journal.map(entry=><article className="journal-entry" key={entry.id}><div><span>{entry.mood}</span><time>{new Date(entry.date).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</time></div><p>{entry.text}</p><label className="journal-visibility-control">Visibility <select value={entry.visibility || "private"} onChange={e=>void updateJournalVisibility(entry,e.target.value as any)}><option value="private">Only me</option><option value="friends">Friends</option><option value="public">Everyone</option></select></label><button className="my-space-remove" onClick={()=>void deleteJournalEntry(entry)}>Delete entry</button></article>)}</div>
     </section>}
     {tab==="collection" && <section className="my-space-panel"><div className="my-space-section-heading"><div><span className="eyebrow">YOUR PERSONAL FAVOURITES</span><h2>My LYKN collection</h2><p>Save the members, music, performances, series, events, photos and fandom memories that matter to you. Pick as many as you like.</p></div><span className="my-space-count">{collection.length} saved</span></div>
       {collectionOptions.map(group=><div className="my-collection-group" key={group.group}><h3>{group.group}</h3><div className="my-collection-chips">{group.items.map(item=><button key={item} className={collection.includes(item)?"selected":""} onClick={()=>setCollection(v=>v.includes(item)?v.filter(x=>x!==item):[...v,item])}>{collection.includes(item)?<Check size={14}/>:<Heart size={14}/>} {item}</button>)}</div></div>)}
