@@ -52,3 +52,8 @@
 .my-space-bridge-icon{width:96px;height:84px;overflow:hidden;padding:0;background:rgba(196,181,253,.1);border-radius:14px}
 .my-space-bridge-lykn-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:700px){.my-space-bridge-icon{width:76px;height:76px}}
+
+.fan-identity-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fan-identity-preview span{display:grid;gap:4px;min-width:0;color:#d7d2eb;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.fan-identity-preview b{font-size:8px;letter-spacing:.1em;color:#b8a8ef}
+@media(max-width:700px){.fan-identity-preview{grid-template-columns:1fr;gap:7px}}
