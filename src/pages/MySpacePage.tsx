@@ -88,6 +88,8 @@ export default function MySpacePage() {
   const [showcaseIntro, setShowcaseIntro] = useState("");
   const [showcaseMember, setShowcaseMember] = useState("OT5");
   const [showcaseFavourites, setShowcaseFavourites] = useState("");
+  const [showcaseShowCollection, setShowcaseShowCollection] = useState(true);
+  const [showcaseShowCollectibles, setShowcaseShowCollectibles] = useState(true);
   const [showcaseSaving, setShowcaseSaving] = useState(false);
   const [showcaseMessage, setShowcaseMessage] = useState("");
   const [mood, setMood] = useState("💜 Inspired");
@@ -152,12 +154,14 @@ export default function MySpacePage() {
     if (!user || !supabase) { setShowcaseEnabled(false); setShowcaseIntro(""); setShowcaseMember("OT5"); setShowcaseFavourites(""); return; }
     let active = true;
     (async () => {
-      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites").eq("user_id", user.id).maybeSingle();
+      const { data } = await supabase.from("member_space_showcase").select("enabled,intro,featured_member,favourites,show_collection,show_collectibles").eq("user_id", user.id).maybeSingle();
       if (!active) return;
       setShowcaseEnabled(Boolean(data?.enabled));
       setShowcaseIntro(data?.intro || "");
       setShowcaseMember(data?.featured_member || "OT5");
       setShowcaseFavourites((data?.favourites || []).join(", "));
+      setShowcaseShowCollection(data?.show_collection ?? true);
+      setShowcaseShowCollectibles(data?.show_collectibles ?? true);
     })();
     return () => { active = false; };
   }, [user?.id]);
@@ -266,7 +270,11 @@ export default function MySpacePage() {
     const favourites = showcaseFavourites.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 10);
     const { error } = await supabase.from("member_space_showcase").upsert({
       user_id: user.id, enabled: showcaseEnabled, intro: showcaseIntro.trim(),
-      featured_member: showcaseMember, favourites, show_favourites: true, updated_at: new Date().toISOString(),
+      featured_member: showcaseMember, favourites, show_favourites: true,
+      show_collection: showcaseShowCollection, show_collectibles: showcaseShowCollectibles,
+      collection_items: collection.slice(0, 60),
+      owned_collectible_items: showcaseShowCollectibles ? collectibles.filter(item => itemStatus[item.id] === "have").map(item => item.title).slice(0, 60) : [],
+      updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     setShowcaseMessage(error ? "Showcase could not be saved: " + error.message : "Your public showcase has been updated.");
     setShowcaseSaving(false);
@@ -306,7 +314,7 @@ export default function MySpacePage() {
       <div className="my-space-section-heading"><div><span className="eyebrow">YOUR PUBLIC PROFILE</span><h2>My LYKYOU Space showcase</h2><p>Choose what other LYKYOUs can see. Your journal stays separate and private unless you share an individual entry.</p></div><span className="my-space-count">{showcaseEnabled ? "Visible on profile" : "Hidden"}</span></div>
       <label className="my-space-showcase-toggle"><input type="checkbox" checked={showcaseEnabled} onChange={(e) => setShowcaseEnabled(e.target.checked)}/> Show my fandom showcase on my public profile</label>
       <label>Showcase introduction<textarea rows={2} maxLength={500} value={showcaseIntro} onChange={(e) => setShowcaseIntro(e.target.value)} placeholder="A little about your LYKN journey, fandom interests or what you love sharing…"/></label>
-      <div className="my-space-showcase-fields"><label>Featured member<select value={showcaseMember} onChange={(e) => setShowcaseMember(e.target.value)}><option value="OT5">OT5</option><option>WILLIAM</option><option>LEGO</option><option>NUT</option><option>HONG</option><option>TUI</option></select></label><label>Favourite things (comma-separated)<input value={showcaseFavourites} onChange={(e) => setShowcaseFavourites(e.target.value)} maxLength={500} placeholder="Favourite stage, series, song, era…"/></label></div>
+      <div className="my-space-showcase-toggle-list"><label className="my-space-showcase-toggle"><input type="checkbox" checked={showcaseShowCollection} onChange={(e) => setShowcaseShowCollection(e.target.checked)}/> Show my saved LYKN collection</label><label className="my-space-showcase-toggle"><input type="checkbox" checked={showcaseShowCollectibles} onChange={(e) => setShowcaseShowCollectibles(e.target.checked)}/> Show collectibles marked “Have”</label></div><div className="my-space-showcase-fields"><label>Featured member<select value={showcaseMember} onChange={(e) => setShowcaseMember(e.target.value)}><option value="OT5">OT5</option><option>WILLIAM</option><option>LEGO</option><option>NUT</option><option>HONG</option><option>TUI</option></select></label><label>Favourite things (comma-separated)<input value={showcaseFavourites} onChange={(e) => setShowcaseFavourites(e.target.value)} maxLength={500} placeholder="Favourite stage, series, song, era…"/></label></div>
       <button className="button-primary" onClick={() => void saveShowcase()} disabled={showcaseSaving}>{showcaseSaving ? "Saving…" : "Save public showcase"}</button>
       {showcaseMessage && <p className="auth-message">{showcaseMessage}</p>}
     </section>
