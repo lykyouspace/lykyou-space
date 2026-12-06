@@ -88,6 +88,7 @@ function SpacePages() {
   const navigate = useNavigate();
   const { user, signOut, configured } = useAuth();
   const { isStaff } = useStaffRole();
+  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem("lykyou-space-my-space-v1:" + (user?.id || "guest")) || "{}"); const selected = ["galaxy","lavender","mint","rose","daylight"].includes(saved.theme) ? saved.theme : "galaxy"; document.documentElement.dataset.spaceTheme = selected; document.body.dataset.spaceTheme = selected; } catch { document.documentElement.dataset.spaceTheme = "galaxy"; document.body.dataset.spaceTheme = "galaxy"; } }, [user?.id]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [search, setSearch] = useState("");
