@@ -1706,6 +1706,24 @@ function UniversePage({ setNotice, archive = false }: { setNotice: (message: str
     <MobileMeetLyknHero/>
     <section className="lykn-group-overview"><div><span className="eyebrow">ABOUT THE GROUP</span><h3>LYKN <span>(ไลแคน)</span></h3><p>{lyknGroupOverview.identity}</p><p>{lyknGroupOverview.pronunciation}</p></div><div className="lykn-overview-facts"><div><small>DEBUT</small><strong>{lyknGroupOverview.debut}</strong><span>{lyknGroupOverview.debutRelease}</span></div><div><small>FANDOM</small><strong>{lyknGroupOverview.fandom}</strong></div><div><small>LEADERSHIP</small><strong>Shared by all five members</strong><span>No official leader</span></div></div><div className="lykn-group-milestones"><small>GROUP MILESTONES</small><p>{lyknGroupOverview.milestones}</p></div></section>
     <section className="lykn-official-socials"><div><span className="eyebrow">OFFICIAL GROUP CHANNELS</span><h3>Follow LYKN</h3></div><div><span><b>Instagram</b>@lykn_official</span><span><b>X</b>@LYKNofficial</span><span><b>TikTok</b>@lyknofficial</span><span><b>Facebook</b>LYKN</span></div></section>
+<section className="project-alpha-lykn-feature">
+  <div className="project-alpha-lykn-heading"><div><span className="eyebrow">SPECIAL APPEARANCE · PROJECT ALPHA NEW CLAN</span><h3>LYKN returns to Alpha Arena</h3><p>Watch the two episodes featuring LYKN — from the judging panel to the LYKN MASH-UP stage.</p></div><span className="project-alpha-lykn-mark">LYKN ✦ ALPHA</span></div>
+  <div className="project-alpha-lykn-grid">
+    <article className="project-alpha-lykn-video-card">
+      <button className="music-video-thumb" onClick={()=>setPlayingVideo(playingVideo==="5BOd83751wU"?null:"5BOd83751wU")} aria-label="Play Project Alpha New Clan episode 7 featuring LYKN as special judges">
+        {playingVideo==="5BOd83751wU"?<iframe src="https://www.youtube-nocookie.com/embed/5BOd83751wU?autoplay=1" title="Project Alpha New Clan EP.7 — LYKN special judges" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:<><img src="https://img.youtube.com/vi/5BOd83751wU/hqdefault.jpg" alt="Project Alpha New Clan EP.7 thumbnail" loading="lazy"/><span className="music-play">▶</span></>}
+      </button>
+      <div className="project-alpha-lykn-video-copy"><span className="eyebrow">EPISODE 07 · 29 NOVEMBER 2026</span><h4>LYKN as special judges</h4><p>The five LYKN members return to Alpha Arena as special judges for the LYKN MASH-UP challenge.</p><a href="https://www.youtube.com/watch?v=5BOd83751wU" target="_blank" rel="noreferrer">Watch on YouTube <ArrowRight size={13}/></a></div>
+    </article>
+    <article className="project-alpha-lykn-video-card">
+      <button className="music-video-thumb" onClick={()=>setPlayingVideo(playingVideo==="DnnfTAqT8ZE"?null:"DnnfTAqT8ZE")} aria-label="Play Project Alpha New Clan episode 8 featuring LYKN">
+        {playingVideo==="DnnfTAqT8ZE"?<iframe src="https://www.youtube-nocookie.com/embed/DnnfTAqT8ZE?autoplay=1" title="Project Alpha New Clan EP.8 — LYKN special appearance" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen/>:<><img src="https://img.youtube.com/vi/DnnfTAqT8ZE/hqdefault.jpg" alt="Project Alpha New Clan EP.8 thumbnail" loading="lazy"/><span className="music-play">▶</span></>}
+      </button>
+      <div className="project-alpha-lykn-video-copy"><span className="eyebrow">EPISODE 08 · 6 DECEMBER 2026</span><h4>LYKN MASH-UP continues</h4><p>LYKN return for the next part of the challenge, with a special performance in this episode.</p><a href="https://www.youtube.com/watch?v=DnnfTAqT8ZE" target="_blank" rel="noreferrer">Watch on YouTube <ArrowRight size={13}/></a></div>
+    </article>
+  </div>
+  <p className="project-alpha-lykn-credit">Videos are embedded from the official Project Alpha YouTube channel.</p>
+</section>
 <section className="universe-mascot-guide">
 <div className="universe-mascot-intro"><span className="eyebrow">THE CHARACTERS BEHIND THE FANDOM</span><h3>Meet the mascots</h3><p>LYKN has its own official character, and WilliamEst has a mascot of their own too. Meet both characters and watch their official introductions.</p></div>
 <div className="universe-mascot-cards">
