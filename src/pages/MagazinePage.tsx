@@ -243,7 +243,7 @@ export default function MagazinePage() {
           <div className="magazine-coming-soon-art"><span>✦</span><strong>LYKYOU</strong><b>MAGAZINE</b><small>ISSUE 001 · IN THE MAKING</small></div>
           <div className="magazine-coming-soon-copy"><span className="magazine-eyebrow">THE FIRST EDITION IS IN THE WORKS</span><h3>Something worth turning the page for.</h3>
             <p>LYKYOU Magazine is being planned as a digital magazine made with LYKYOUs around the world. We're building the editorial team before opening the first issue for contributions.</p>
-            <div className="magazine-coming-soon-facts"><span><BookOpen size={15}/> English-language digital PDF</span><span><Users size={15}/> Worldwide LYKYOU contributors</span><span><ImageIcon size={15}/> Instagram previews</span></div>
+            <div className="magazine-coming-soon-facts"><span><BookOpen size={15}/> English-language digital PDF</span><span><Users size={15}/> Worldwide LYKYOU contributors</span><span><FileText size={15}/> Instagram previews</span></div>
             <div className="magazine-coming-soon-issue"><small>FIRST ISSUE</small><strong>ISSUE 001 · LYKN GROUP COVER</strong><span>Interviews, fan stories, creative pages and community features are being shaped for the launch.</span></div>
             <div className="magazine-coming-soon-status"><span className="magazine-status-pulse"/> Editorial team formation · In progress</div>
           </div>
