@@ -4372,3 +4372,100 @@ body { min-width: 320px; overflow-x: hidden; }
 .fun-zone-generated-prompt{width:100%;min-height:90px;display:flex;align-items:center;padding:14px;border-radius:13px;background:rgba(8,8,25,.45);font-weight:650;line-height:1.5}
 .fun-zone-tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 @media(max-width:680px){.fun-zone-tool-grid{grid-template-columns:1fr}.fun-zone-tool-actions{width:100%}.fun-zone-tool-actions button{flex:1}}
+
+
+/* Mobile bar: four destinations plus More must fill exactly five equal slots. */
+@media(max-width:640px){
+  .space-pages .mobile-bar{
+    width:100vw;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    box-sizing:border-box;
+    padding-left:4px;
+    padding-right:4px;
+    height:calc(65px + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .space-pages .mobile-bar button{min-width:0;width:100%;font-size:8px}
+  .space-pages .topbar{
+    display:grid;
+    grid-template-columns:34px minmax(0,1fr) auto;
+    gap:7px;
+    padding-left:10px;
+    padding-right:10px;
+  }
+  .space-pages .mobile-menu{width:34px;height:34px;min-width:34px;flex:none}
+  .space-pages .breadcrumb{min-width:0;overflow:hidden;white-space:nowrap;margin:0}
+  .space-pages .breadcrumb span{flex:none}
+  .space-pages .breadcrumb strong{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .space-pages .topbar-actions{min-width:0;gap:7px}
+  .space-pages .search-box{flex:0 0 34px;width:34px;min-width:34px;overflow:hidden}
+  .space-pages .search-box .desktop-search-icon,
+  .space-pages .search-box .search-submit{display:none}
+  .space-pages .search-box .mobile-search-toggle{
+    display:grid;
+    place-items:center;
+    flex:none;
+    width:34px;
+    height:34px;
+    padding:0;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#c8c0e5;
+  }
+  .space-pages .search-box.mobile-search-open{
+    width:min(190px,42vw);
+    flex-basis:min(190px,42vw);
+    min-width:120px;
+    padding:0 5px 0 9px;
+    justify-content:space-between;
+    gap:4px;
+    border:1px solid var(--line);
+    background:#17192a;
+  }
+  .space-pages .search-box.mobile-search-open input{
+    display:block;
+    width:100%;
+    min-width:0;
+    flex:1;
+    font-size:10px;
+  }
+  .space-pages .search-box.mobile-search-open .mobile-search-toggle{width:28px;height:30px}
+  .space-pages .notification-button{flex:none;width:30px}
+  .space-pages .profile-chip{flex:none}
+}
+@media(min-width:641px){.space-pages .mobile-search-toggle{display:none}}
+/* LYKN mascot introductions and fan glossary on the Universe landing page. */
+.space-pages .universe-mascot-guide,
+.space-pages .universe-fan-glossary{
+  margin:24px 0;
+  padding:22px;
+  border:1px solid rgba(173,157,240,.2);
+  border-radius:19px;
+  background:linear-gradient(145deg,rgba(25,31,57,.96),rgba(22,34,49,.94));
+}
+.space-pages .universe-mascot-intro h3,
+.space-pages .universe-fan-glossary h3{margin:5px 0 7px;font:750 21px Poppins,sans-serif}
+.space-pages .universe-mascot-intro p,
+.space-pages .universe-fan-glossary>div:first-child p{margin:0;color:#aeb3cc;font-size:12px;line-height:1.6;max-width:700px}
+.space-pages .universe-mascot-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
+.space-pages .universe-mascot-card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start;padding:16px;border:1px solid rgba(185,170,245,.16);border-radius:15px;background:rgba(8,13,31,.48)}
+.space-pages .universe-mascot-mark{width:72px;height:72px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,rgba(132,115,219,.25),rgba(75,168,165,.18));font-size:33px}
+.space-pages .universe-mascot-card h4{margin:4px 0 7px;font:800 18px Poppins,sans-serif;color:#f1edff}
+.space-pages .universe-mascot-card p{margin:0 0 9px;color:#c0c3d8;font-size:11px;line-height:1.6}
+.space-pages .universe-mascot-card small{color:#8e95b4;font-size:9px}
+.space-pages .universe-mascot-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:17px}
+.space-pages .universe-mascot-videos article{min-width:0}
+.space-pages .universe-mascot-videos h4{margin:5px 0 9px;font:700 14px Poppins,sans-serif}
+.space-pages .universe-mascot-video{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(185,170,245,.2);border-radius:12px;background:#090d1c}
+.space-pages .universe-mascot-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.space-pages .universe-fan-glossary{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.8fr);gap:20px;align-items:start}
+.space-pages .universe-glossary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.space-pages .universe-glossary-grid article{padding:12px;border:1px solid rgba(185,170,245,.14);border-radius:11px;background:rgba(8,13,31,.38)}
+.space-pages .universe-glossary-grid strong{font-size:11px;color:#e4dcff}
+.space-pages .universe-glossary-grid p{margin:5px 0 0;color:#aeb3cc;font-size:10px;line-height:1.55}
+@media(max-width:700px){
+  .space-pages .universe-mascot-guide,.space-pages .universe-fan-glossary{padding:15px}
+  .space-pages .universe-mascot-cards,.space-pages .universe-mascot-videos{grid-template-columns:1fr}
+  .space-pages .universe-fan-glossary{grid-template-columns:1fr;gap:14px}
+}
