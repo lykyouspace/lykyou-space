@@ -57,7 +57,7 @@ export default function CollectiblePhotoReviewPanel() {
     {message && <p className="collectible-review-message" role="status">{message}</p>}
     {loading ? <p className="admin-muted">Loading photo submissions…</p> : rows.length === 0 ? <p className="admin-muted">No collectible photos are waiting for review.</p> : <div className="collectible-review-grid">{rows.map(row => <article className="collectible-review-card" key={row.id}>
       <img src={row.url} alt={"Submitted catalogue photo for " + row.collectible_id}/>
-      <div><strong>{row.collectible_id}</strong><span>Submitted by {row.uploader}</span><small>{new Date(row.created_at).toLocaleString()}</small></div>
+      <div><strong>{row.collectible_id.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}</strong><span>Submitted by {row.uploader}</span><small>{new Date(row.created_at).toLocaleString()}</small></div>
       <div className="collectible-review-actions"><button onClick={() => void review(row,"approved")} disabled={busyId!==null}><Check size={14}/> Approve</button><button onClick={() => void review(row,"rejected")} disabled={busyId!==null}><X size={14}/> Reject</button></div>
     </article>)}</div>}
     <p className="collectible-review-footnote"><ShieldAlert size={14}/> Approve only clear photos of the named item. Duplicate, unrelated or inappropriate uploads should be rejected.</p>
