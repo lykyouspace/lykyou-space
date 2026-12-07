@@ -560,7 +560,7 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
           </section>
         </div>
       </div>
-      {commentPostId && <CommentThread postId={commentPostId} setNotice={setNotice} onClose={() => setCommentPostId(null)} onChanged={refreshFeed}/>}
+      {commentPostId && <CommentThread postId={commentPostId} onClose={() => setCommentPostId(null)} onChanged={refreshFeed}/>}
       {reportPostId && <ReportForm postId={reportPostId} setNotice={setNotice} onClose={() => setReportPostId(null)}/>}
     </>
   );
