@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Bookmark, Check, Clock3, Inbox, LoaderCircle, MessageCircle, RefreshCw, Search, Send, ShieldAlert, Star, UserX } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { useProfileMediaUrl } from "../lib/profile-media";
 import { supabase } from "../lib/supabase";
 import "./messages-page.css";
 
 type Member = { id: string; username: string; display_name: string; avatar_url?: string | null };
 type Message = { id: string; sender_id: string; recipient_id: string; body: string; created_at: string; recipient_read_at: string | null };
 type SavedMessage = { id: string; original_message_id: string | null; sender_id: string; sender_username: string; sender_display_name: string; body: string; original_created_at: string; saved_at: string };
+
+function MessageAvatar({ member, className = "messages-avatar" }: { member: Member; className?: string }) {
+  const url = useProfileMediaUrl(member.avatar_url);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [url]);
+  return <span className={className}>
+    {url && !failed
+      ? <img src={url} alt="" onError={() => setFailed(true)} />
+      : (member.display_name || member.username || "L").slice(0, 1).toUpperCase()}
+  </span>;
+}
+
 
 const expiryLabel = (createdAt: string) => {
   const remaining = new Date(createdAt).getTime() + 30 * 86400000 - Date.now();
@@ -160,11 +173,11 @@ export default function MessagesPage() {
       <aside className={activeContact ? "messages-contact-list compact-hidden" : "messages-contact-list"}>
         <form className="messages-find" onSubmit={findMember}><label htmlFor="message-username">Start a conversation</label><div><span>@</span><input id="message-username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="username" maxLength={24}/><button type="submit" disabled={searching}>{searching ? <LoaderCircle size={16}/> : <Search size={16}/>}</button></div></form>
         <h3>Your conversations</h3>
-        {loading ? <p className="messages-muted">Loading your inbox…</p> : contacts.length === 0 ? <p className="messages-muted">No conversations yet. Search for a member's @username to say hello.</p> : contacts.map(({ member, message }) => <button key={member.id} className={activeContact?.id === member.id ? "messages-contact active" : "messages-contact"} onClick={() => setActiveContact(member)}><span className="messages-avatar">{member.avatar_url ? <img src={member.avatar_url} alt=""/> : (member.display_name || "L").slice(0,1).toUpperCase()}</span><span className="messages-contact-copy"><strong>{member.display_name}</strong><small>@{member.username}</small><span>{message.body}</span></span><time>{new Date(message.created_at).toLocaleDateString()}</time></button>)}
+        {loading ? <p className="messages-muted">Loading your inbox…</p> : contacts.length === 0 ? <p className="messages-muted">No conversations yet. Search for a member's @username to say hello.</p> : contacts.map(({ member, message }) => <button key={member.id} className={activeContact?.id === member.id ? "messages-contact active" : "messages-contact"} onClick={() => setActiveContact(member)}><MessageAvatar member={member}/><span className="messages-contact-copy"><strong>{member.display_name}</strong><small>@{member.username}</small><span>{message.body}</span></span><time>{new Date(message.created_at).toLocaleDateString()}</time></button>)}
       </aside>
       <div className={activeContact ? "messages-thread" : "messages-thread messages-thread-empty"}>
         {activeContact ? <>
-          <header className="messages-thread-head"><button className="messages-back" onClick={() => setActiveContact(null)} aria-label="Back to conversations"><ArrowLeft size={17}/></button><span className="messages-avatar">{activeContact.avatar_url ? <img src={activeContact.avatar_url} alt=""/> : (activeContact.display_name || "L").slice(0,1).toUpperCase()}</span><div><strong>{activeContact.display_name}</strong><small>@{activeContact.username}</small></div><button className="messages-block" onClick={() => void blockContact()} title="Block this member"><UserX size={14}/> Block</button></header>
+          <header className="messages-thread-head"><button className="messages-back" onClick={() => setActiveContact(null)} aria-label="Back to conversations"><ArrowLeft size={17}/></button><MessageAvatar member={activeContact}/><div><strong>{activeContact.display_name}</strong><small>@{activeContact.username}</small></div><button className="messages-block" onClick={() => void blockContact()} title="Block this member"><UserX size={14}/> Block</button></header>
           <div className="messages-thread-body">
             {thread.length === 0 ? <div className="messages-empty-thread"><MessageCircle size={25}/><p>This is the beginning of your conversation. Say hello!</p></div> : thread.map((message) => <article key={message.id} className={message.sender_id === user.id ? "message-bubble mine" : "message-bubble theirs"}><p>{message.body}</p><footer><time>{new Date(message.created_at).toLocaleString()}</time><span>{expiryLabel(message.created_at)}</span>{message.sender_id === user.id && <span>{message.recipient_read_at ? "Seen" : "Sent"}</span>}<button onClick={() => void saveMessage(message)} title="Save a personal copy"><Bookmark size={13}/> Save</button></footer></article>)}
           </div>
