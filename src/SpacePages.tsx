@@ -408,7 +408,8 @@ function SpacePages() {
       <main className="page-content">
         {location.pathname === "/" && <HomePage go={go} posts={filteredPosts} liked={liked} toggleLike={toggleLike} bookmarked={bookmarked} toggleBookmark={toggleBookmark} draft={draft} setDraft={setDraft} submitPost={submitPost} postType={postType} setPostType={setPostType} postImage={postImage} setPostImage={setPostImage} />}
         {location.pathname === "/discover" && <MembersPage/>}
-        {location.pathname.startsWith("/hashtag/") && <HashtagPage tag={decodeURIComponent(location.pathname.slice("/hashtag/".length))}/>}\n        {location.pathname === "/community" && <CommunityPage posts={filteredPosts} userId={user?.id} editPost={editPost} deletePost={deletePost} feedLoaded={feedLoaded} feedIsLive={feedIsLive} refreshFeed={refreshFeed} liked={liked} toggleLike={toggleLike} bookmarked={bookmarked} toggleBookmark={toggleBookmark} activeFilter={activeFilter} setActiveFilter={setActiveFilter} setNotice={setNotice} draft={draft} setDraft={setDraft} submitPost={submitPost} postType={postType} setPostType={setPostType} postImage={postImage} setPostImage={setPostImage}/> }
+        {location.pathname.startsWith("/hashtag/") && <HashtagPage tag={decodeURIComponent(location.pathname.slice("/hashtag/".length))}/>}
+        {location.pathname === "/community" && <CommunityPage posts={filteredPosts} userId={user?.id} editPost={editPost} deletePost={deletePost} feedLoaded={feedLoaded} feedIsLive={feedIsLive} refreshFeed={refreshFeed} liked={liked} toggleLike={toggleLike} bookmarked={bookmarked} toggleBookmark={toggleBookmark} activeFilter={activeFilter} setActiveFilter={setActiveFilter} setNotice={setNotice} draft={draft} setDraft={setDraft} submitPost={submitPost} postType={postType} setPostType={setPostType} postImage={postImage} setPostImage={setPostImage}/> }
         {location.pathname === "/fun-zone" && <FunZonePage/> }
         {location.pathname === "/fandom-hub" && <FandomHubPage setNotice={setNotice}/> }
         {location.pathname === "/fan-project-wall" && <FandomHubPage setNotice={setNotice} focus="projects"/>}
@@ -591,121 +592,49 @@ function CommentThread({ postId, onClose, onChanged }: { postId: string; onClose
   const [comments, setComments] = useState<any[]>([]);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [expandedReplies, setExpandedReplies] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [commentError, setCommentError] = useState("");
-
   const loadComments = useCallback(async () => {
-    if (!configured || !supabase || postId.startsWith("sample-")) {
-      setComments([]);
-      setLoading(false);
-      return;
-    }
-    const { data, error } = await supabase.from("comments")
-      .select("id,post_id,author_id,parent_comment_id,body,created_at")
-      .eq("post_id", postId).order("created_at", { ascending: true });
-    if (error) {
-      setCommentError("Comments could not be loaded: " + error.message);
-      setLoading(false);
-      return;
-    }
-    const rows = data ?? [];
-    const ids = [...new Set(rows.map((row) => row.author_id))];
-    const { data: profiles } = ids.length
-      ? await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id", ids)
-      : { data: [] as any[] };
+    if (!configured || !supabase || postId.startsWith("sample-")) { setComments([]); setLoading(false); return; }
+    setLoading(true);
+    const { data, error } = await supabase.from("comments").select("id,post_id,author_id,parent_comment_id,body,created_at").eq("post_id", postId).order("created_at", { ascending: true });
+    if (error) { setCommentError("Comments could not be loaded: " + error.message); setLoading(false); return; }
+    const rows = data ?? []; const ids = [...new Set(rows.map((row) => row.author_id))];
+    const { data: profiles, error: profileError } = ids.length ? await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id", ids) : { data: [] as any[], error: null };
+    if (profileError) setCommentError("Comments loaded, but member details could not be loaded.");
     const profileMap = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
-    setComments(rows.map((row: any) => {
-      const profile: any = profileMap.get(row.author_id);
-      return {
-        ...row,
-        author: profile?.display_name ?? "LYKYOU",
-        handle: profile?.username ?? "lykyou",
-        username: profile?.username ?? null,
-        avatarUrl: profile?.avatar_url ?? undefined,
-        initials: (profile?.display_name ?? "L").slice(0,1).toUpperCase(),
-      };
-    }));
+    setComments(rows.map((row: any) => { const profile: any = profileMap.get(row.author_id); return { ...row, author: profile?.display_name ?? "LYKYOU", handle: profile?.username ?? "lykyou", username: profile?.username ?? null, avatarUrl: profile?.avatar_url ?? undefined, initials: (profile?.display_name ?? "L").slice(0,1).toUpperCase() }; }));
     setLoading(false);
   }, [configured, postId]);
-
   useEffect(() => { void loadComments(); }, [loadComments]);
-
-  function chooseReply(comment: any) {
-    setReplyTo(comment.id);
-    setDraft("");
-    setCommentError("");
-    window.setTimeout(() => {
-      const field = document.querySelector(".comment-form textarea");
-      if (field instanceof HTMLTextAreaElement) field.focus();
-    }, 0);
-  }
-
+  function chooseReply(comment: any) { setReplyTo(comment.id); setDraft(""); setCommentError(""); window.setTimeout(() => { const field = document.querySelector(".comment-form textarea"); if (field instanceof HTMLTextAreaElement) field.focus(); }, 0); }
   async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!draft.trim() || busy) return;
-    if (!configured || !supabase || postId.startsWith("sample-")) {
-      setCommentError("Replies are available on live community posts, not sample posts.");
-      return;
-    }
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-    setBusy(true);
-    setCommentError("");
-    const { error } = await supabase.from("comments").insert({
-      post_id: postId, author_id: user.id, body: draft.trim(), parent_comment_id: replyTo,
-    });
-    if (error) {
-      setCommentError("Your reply wasn't posted: " + error.message);
-      setBusy(false);
-      return;
-    }
-    setDraft("");
-    setReplyTo(null);
-    await loadComments();
-    await onChanged();
-    setBusy(false);
+    event.preventDefault(); if (!draft.trim() || busy) return;
+    if (!configured || !supabase || postId.startsWith("sample-")) { setCommentError("Replies are available on live community posts, not sample posts."); return; }
+    if (!user) { navigate("/login"); return; }
+    setBusy(true); setCommentError("");
+    const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: user.id, body: draft.trim(), parent_comment_id: replyTo });
+    if (error) { setCommentError("Your reply wasn\u0027t posted: " + error.message); setBusy(false); return; }
+    if (replyTo) setExpandedReplies((current) => current.includes(replyTo) ? current : [...current, replyTo]);
+    setDraft(""); setReplyTo(null); await loadComments(); await onChanged(); setBusy(false);
   }
-
-  const renderComment = (comment: any, nested = false) => (
-    <div className={nested ? "comment-item comment-nested" : "comment-item"} key={comment.id}>
-      <button type="button" className="comment-avatar-link" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))} aria-label={comment.username ? `Open ${comment.author}'s profile` : "Profile unavailable"}>
-        <Avatar initials={comment.initials} tone="lavender" size="sm" src={comment.avatarUrl}/>
-      </button>
-      <div className="comment-content">
-        <div className="comment-meta">
-          <button type="button" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))}>{comment.author}</button>
-          <span>@{comment.handle}</span>
-        </div>
-        <p>{comment.body}</p>
-        {user && <button className="comment-reply" onClick={() => chooseReply(comment)}>Reply</button>}
-        {comments.filter((child) => child.parent_comment_id === comment.id).map((child) => renderComment(child, true))}
-      </div>
-    </div>
-  );
-
-  const replyTarget = comments.find((comment) => comment.id === replyTo);
-  return (
-    <div className="comment-overlay" role="dialog" aria-modal="true" aria-label="Post comments">
-      <section className="comment-panel">
-        <header><div><div className="eyebrow">COMMUNITY CONVERSATION</div><h3>Comments & replies</h3></div><button className="icon-button" onClick={onClose} aria-label="Close comments"><X size={19}/></button></header>
-        {commentError && <div className="comment-error" role="alert">{commentError}</div>}
-        {!configured || postId.startsWith("sample-")
-          ? <div className="comment-empty">Comments are available on connected member posts. This sample post is only for preview.</div>
-          : loading ? <div className="comment-empty">Loading comments…</div>
-          : comments.filter((comment) => !comment.parent_comment_id).length === 0
-            ? <div className="comment-empty">No comments yet. Start the conversation.</div>
-            : <div className="comment-list">{comments.filter((comment) => !comment.parent_comment_id).map((comment) => renderComment(comment))}</div>}
-        {configured && !postId.startsWith("sample-") && <form className="comment-form" onSubmit={submit}>
-          {replyTo && <div className="replying-to">Replying to <strong>{replyTarget ? replyTarget.author : "comment"}</strong><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></div>}
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder={user ? (replyTo ? "Write your reply…" : "Write a comment…") : "Sign in to comment"} disabled={!user}/>
-          <button className="button-primary" type="submit" disabled={!user || busy || !draft.trim()}>{busy ? "Posting…" : replyTo ? "Post reply" : "Post comment"} <Send size={14}/></button>
-        </form>}
-      </section>
-    </div>
-  );
+  const renderComment = (comment: any, nested = false): ReactNode => {
+    const children = comments.filter((child) => child.parent_comment_id === comment.id); const expanded = expandedReplies.includes(comment.id);
+    return <div className={nested ? "comment-item comment-nested" : "comment-item"} key={comment.id}>
+      <button type="button" className="comment-avatar-link" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))} aria-label={comment.username ? ("Open " + comment.author + "\u0027s profile") : "Profile unavailable"}><Avatar initials={comment.initials} tone="lavender" size="sm" src={comment.avatarUrl}/></button>
+      <div className="comment-content"><div className="comment-meta"><button type="button" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))}>{comment.author}</button><span>@{comment.handle}</span></div><p>{comment.body}</p>
+        <div className="comment-thread-actions">{user && <button type="button" className="comment-reply" onClick={() => chooseReply(comment)}>Reply</button>}{children.length > 0 && <button type="button" className="comment-view-replies" aria-expanded={expanded} onClick={() => setExpandedReplies((current) => expanded ? current.filter((id) => id !== comment.id) : [...current, comment.id])}>{expanded ? "Hide replies" : ("View " + children.length + (children.length === 1 ? " reply" : " replies"))}</button>}</div>
+        {expanded && children.map((child) => renderComment(child, true))}</div></div>;
+  };
+  const replyTarget = comments.find((comment) => comment.id === replyTo); const rootComments = comments.filter((comment) => !comment.parent_comment_id);
+  return <div className="comment-overlay" role="dialog" aria-modal="true" aria-label="Post comments and replies"><section className="comment-panel">
+    <header><div><div className="eyebrow">COMMUNITY CONVERSATION</div><h3>Comments & replies</h3><p className="comment-total">{comments.length} {comments.length === 1 ? "message" : "messages"}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Close comments"><X size={19}/></button></header>
+    {commentError && <div className="comment-error" role="alert">{commentError}</div>}
+    {!configured || postId.startsWith("sample-") ? <div className="comment-empty">Comments are available on connected member posts. This sample post is only for preview.</div> : loading ? <div className="comment-empty">Loading comments and replies…</div> : rootComments.length === 0 ? <div className="comment-empty">No comments yet. Start the conversation.</div> : <div className="comment-list">{rootComments.map((comment) => renderComment(comment))}</div>}
+    {configured && !postId.startsWith("sample-") && <form className="comment-form" onSubmit={submit}>{replyTo && <div className="replying-to">Replying to <strong>{replyTarget ? replyTarget.author : "comment"}</strong><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></div>}<textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder={user ? (replyTo ? "Write your reply…" : "Write a comment…") : "Sign in to comment"} disabled={!user}/><button className="button-primary" type="submit" disabled={!user || busy || !draft.trim()}>{busy ? "Posting…" : replyTo ? "Post reply" : "Post comment"} <Send size={14}/></button></form>}
+  </section></div>;
 }
 function FunZonePage() {
   const navigate = useNavigate();
