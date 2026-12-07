@@ -4695,3 +4695,15 @@ html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff
   .space-pages .comment-form textarea{min-height:86px;font-size:16px}
   .space-pages .post-inline-edit textarea{min-height:190px;font-size:16px}
 }
+
+
+/* Clickable community hashtags and hashtag discovery page */
+.space-pages .post-tags .post-hashtag{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid #a78bfa33;border-radius:999px;background:#a78bfa12;color:#cfc2ff;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.space-pages .post-tags .post-hashtag:hover{background:#a78bfa25;border-color:#a78bfa77}
+.space-pages .hashtag-page{max-width:850px;margin:0 auto}
+.space-pages .hashtag-page>h2{margin:8px 0;font:800 clamp(25px,4vw,36px) Manrope,sans-serif;color:var(--text)}
+.space-pages .hashtag-page>h2 em{color:#bba7ff;font-style:normal}
+.space-pages .hashtag-page>p{margin:0 0 22px;color:var(--muted);font-size:13px}
+.space-pages .hashtag-sort{display:flex;gap:8px;margin:18px 0 20px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#ffffff05}
+.space-pages .hashtag-sort button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 12px 'DM Sans',sans-serif;cursor:pointer}
+.space-pages .hashtag-sort button.active{background:#a78bfa20;color:#d9ccff}
