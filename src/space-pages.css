@@ -4674,3 +4674,24 @@ html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff
 .space-pages .post-inline-edit{display:grid;gap:10px;margin:10px 0}
 .space-pages .post-inline-edit textarea{width:100%;min-height:110px;resize:vertical;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(196,181,253,.3);border-radius:12px;background:rgba(10,14,32,.72);color:inherit;font:inherit;line-height:1.55}
 .space-pages .post-inline-edit>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+
+/* Mobile comment/reply panel: keep the composer above the app navigation. */
+.space-pages .comment-overlay{z-index:10050}
+.space-pages .comment-panel{min-height:0}
+.space-pages .comment-list{min-height:0;overscroll-behavior:contain}
+.space-pages .comment-content p{white-space:pre-wrap;overflow-wrap:anywhere}
+.space-pages .comment-form{flex:none;background:#151728;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.space-pages .comment-form textarea{width:100%;min-height:76px;max-height:30dvh;resize:vertical;line-height:1.55;white-space:pre-wrap}
+.space-pages .post-inline-edit textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.space-pages .post-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){
+  .space-pages .comment-overlay{inset:0;z-index:10050;padding:0;align-items:stretch}
+  .space-pages .comment-panel{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-left:0;border-right:0;display:flex}
+  .space-pages .comment-panel>header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;flex:none}
+  .space-pages .comment-list{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 20px}
+  .space-pages .comment-form{grid-template-columns:1fr;gap:9px;padding:12px 14px calc(78px + env(safe-area-inset-bottom));}
+  .space-pages .comment-form .button-primary{width:100%;min-height:44px}
+  .space-pages .comment-form textarea{min-height:86px;font-size:16px}
+  .space-pages .post-inline-edit textarea{min-height:190px;font-size:16px}
+}
