@@ -4668,3 +4668,9 @@ html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff
 .space-pages .comment-error{margin:10px 0;padding:10px 12px;border:1px solid rgba(248,113,113,.35);border-radius:10px;background:rgba(127,29,29,.16);color:#fecaca;font-size:12px;line-height:1.5}
 .space-pages .replying-to{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .space-pages .replying-to button{margin-left:auto}
+
+/* Preserve line breaks written in Community and Bias Corner posts. */
+.space-pages .post-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+.space-pages .post-inline-edit{display:grid;gap:10px;margin:10px 0}
+.space-pages .post-inline-edit textarea{width:100%;min-height:110px;resize:vertical;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(196,181,253,.3);border-radius:12px;background:rgba(10,14,32,.72);color:inherit;font:inherit;line-height:1.55}
+.space-pages .post-inline-edit>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
