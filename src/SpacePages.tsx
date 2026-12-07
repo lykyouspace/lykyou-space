@@ -212,6 +212,7 @@ function SpacePages() {
         post_type: row.post_type,
         name: profile?.display_name ?? "LYKYOU",
         handle: profile?.username ? `@${profile.username}` : "@lykyou",
+        username: profile?.username ?? null,
         time,
         initials: (profile?.display_name ?? "L").slice(0, 1).toUpperCase(),
         avatarUrl: profile?.avatar_url ?? undefined,
@@ -470,7 +471,11 @@ function HomePage({ go, posts, liked, toggleLike, bookmarked, toggleBookmark, dr
   </div>;
 }
 function Composer({ draft, setDraft, submitPost, postType, setPostType, postImage, setPostImage }: any) { return <><form className="composer" onSubmit={submitPost}><Avatar initials="Y" tone="mint"/><div className="composer-main"><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What's on your LYKN-loving mind?" rows={2}/>{postImage&&<div className="composer-file-name">Attached: {postImage.name} <button type="button" onClick={()=>setPostImage(null)}>Remove</button></div>}<div className="composer-actions"><select className="composer-type-select" value={postType} onChange={e=>setPostType(e.target.value)} aria-label="Post type"><option value="text">Share a post</option><option value="question">Ask the community</option></select><label className="composer-attach"><Image size={15}/> Add photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPostImage(e.target.files?.[0]||null)}/></label><span><Sparkles size={14}/> Share a fandom moment</span><button className="button-primary button-small" type="submit" disabled={!draft.trim()&&!postImage}><Send size={14}/> Publish</button></div></div></form><p className="media-storage-note media-storage-note-compact">Limited media storage: upload only necessary, compressed images (max 3 MB). For videos, use YouTube links or embeds; use external URLs for other large media.</p></>; }
-function PostCard({ post, liked, bookmarked, toggleLike, toggleBookmark, onComments, onReport, isMine, onEdit, onDelete }: any) { return <article className="post-card"><div className="post-head"><Avatar initials={post.initials} tone={post.tone} src={post.avatarUrl}/><div className="post-author"><strong>{post.name}</strong><span>{post.handle} · {post.time}</span></div>{isMine && <div className="post-owner-actions"><button onClick={()=>onEdit(post.id,post.text)}>Edit</button><button onClick={()=>onDelete(post.id)}>Delete</button></div>}<button className="icon-button post-more" aria-label="Report post" onClick={() => onReport(post.id)}><MoreHorizontal size={19}/></button></div><p className="post-copy">{post.text}</p>{post.mediaUrl&&<img className="post-media" src={post.mediaUrl} alt="Post attachment" loading="lazy"/>}<div className="post-tags">{post.tags.map((tag: string) => <span key={tag}>#{tag.replace(/ /g, "")}</span>)}</div><div className="post-actions"><button className={liked ? "is-liked" : ""} onClick={() => toggleLike(post.id)}><Heart size={17} fill={liked ? "currentColor" : "none"}/>{post.likes + (liked ? 1 : 0)}</button><button onClick={() => onComments(post.id)}><MessageCircle size={17}/>{post.comments} replies</button><button className={bookmarked ? "is-saved" : ""} onClick={() => toggleBookmark(post.id)}><Bookmark size={17} fill={bookmarked ? "currentColor" : "none"}/><span className="sr-only">Save post</span></button></div></article>; }
+function PostCard({ post, liked, bookmarked, toggleLike, toggleBookmark, onComments, onReport, isMine, onEdit, onDelete }: any) {
+  const navigate = useNavigate();
+  const openAuthor = () => { if (post.username) navigate("/members/" + encodeURIComponent(post.username)); };
+  return <article className="post-card"><div className="post-head"><button type="button" className="post-avatar-link" onClick={openAuthor} disabled={!post.username} aria-label={post.username ? `Open ${post.name}'s profile` : "Profile unavailable"}><Avatar initials={post.initials} tone={post.tone} src={post.avatarUrl}/></button><div className="post-author"><button type="button" className="post-author-name" onClick={openAuthor} disabled={!post.username}>{post.name}</button><span>{post.handle} · {post.time}</span></div>{isMine && <div className="post-owner-actions"><button onClick={()=>onEdit(post.id,post.text)}>Edit</button><button onClick={()=>onDelete(post.id)}>Delete</button></div>}<button className="icon-button post-more" aria-label="Report post" onClick={() => onReport(post.id)}><MoreHorizontal size={19}/></button></div><p className="post-copy">{post.text}</p>{post.mediaUrl&&<img className="post-media" src={post.mediaUrl} alt="Post attachment" loading="lazy"/>}<div className="post-tags">{post.tags.map((tag: string) => <span key={tag}>#{tag.replace(/ /g, "")}</span>)}</div><div className="post-actions"><button className={liked ? "is-liked" : ""} onClick={() => toggleLike(post.id)}><Heart size={17} fill={liked ? "currentColor" : "none"}/>{post.likes}</button><button onClick={() => onComments(post.id)}><MessageCircle size={17}/>{post.comments} replies</button><button className={bookmarked ? "is-saved" : ""} onClick={() => toggleBookmark(post.id)}><Bookmark size={17} fill={bookmarked ? "currentColor" : "none"}/><span className="sr-only">Save post</span></button></div></article>;
+}
 function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike, bookmarked, toggleBookmark, activeFilter, setActiveFilter, setNotice, draft, setDraft, submitPost, feedLoaded, feedIsLive, refreshFeed, postType, setPostType, postImage, setPostImage }: any) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -577,6 +582,7 @@ function CommentThread({ postId, setNotice, onClose, onChanged }: { postId: stri
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [commentError, setCommentError] = useState("");
 
   const loadComments = useCallback(async () => {
     if (!configured || !supabase || postId.startsWith("sample-")) {
@@ -588,69 +594,93 @@ function CommentThread({ postId, setNotice, onClose, onChanged }: { postId: stri
       .select("id,post_id,author_id,parent_comment_id,body,created_at")
       .eq("post_id", postId).order("created_at", { ascending: true });
     if (error) {
-      setNotice("Comments could not be loaded: " + error.message);
+      setCommentError("Comments could not be loaded: " + error.message);
       setLoading(false);
       return;
     }
     const rows = data ?? [];
     const ids = [...new Set(rows.map((row) => row.author_id))];
     const { data: profiles } = ids.length
-      ? await supabase.from("profiles").select("id,username,display_name").in("id", ids)
+      ? await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id", ids)
       : { data: [] as any[] };
     const profileMap = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
-    setComments(rows.map((row: any) => ({
-      ...row,
-      author: profileMap.get(row.author_id)?.display_name ?? "LYKYOU",
-      handle: profileMap.get(row.author_id)?.username ?? "lykyou",
-      initials: (profileMap.get(row.author_id)?.display_name ?? "L").slice(0,1).toUpperCase(),
-    })));
+    setComments(rows.map((row: any) => {
+      const profile: any = profileMap.get(row.author_id);
+      return {
+        ...row,
+        author: profile?.display_name ?? "LYKYOU",
+        handle: profile?.username ?? "lykyou",
+        username: profile?.username ?? null,
+        avatarUrl: profile?.avatar_url ?? undefined,
+        initials: (profile?.display_name ?? "L").slice(0,1).toUpperCase(),
+      };
+    }));
     setLoading(false);
   }, [configured, postId]);
 
   useEffect(() => { void loadComments(); }, [loadComments]);
 
+  function chooseReply(comment: any) {
+    setReplyTo(comment.id);
+    setDraft("");
+    setCommentError("");
+    window.setTimeout(() => {
+      const field = document.querySelector(".comment-form textarea");
+      if (field instanceof HTMLTextAreaElement) field.focus();
+    }, 0);
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!draft.trim()) return;
+    if (!draft.trim() || busy) return;
     if (!configured || !supabase || postId.startsWith("sample-")) {
-      setNotice("Comment threads are not saved in preview mode.");
+      setCommentError("Replies are available on live community posts, not sample posts.");
       return;
     }
     if (!user) {
-      setNotice("Sign in to join the conversation.");
       navigate("/login");
       return;
     }
     setBusy(true);
+    setCommentError("");
     const { error } = await supabase.from("comments").insert({
       post_id: postId, author_id: user.id, body: draft.trim(), parent_comment_id: replyTo,
     });
-    if (error) setNotice(error.message);
-    else {
-      setDraft("");
-      setReplyTo(null);
-      await loadComments();
-      await onChanged();
+    if (error) {
+      setCommentError("Your reply wasn't posted: " + error.message);
+      setBusy(false);
+      return;
     }
+    setDraft("");
+    setReplyTo(null);
+    await loadComments();
+    await onChanged();
     setBusy(false);
   }
 
   const renderComment = (comment: any, nested = false) => (
     <div className={nested ? "comment-item comment-nested" : "comment-item"} key={comment.id}>
-      <Avatar initials={comment.initials} tone="lavender" size="sm"/>
+      <button type="button" className="comment-avatar-link" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))} aria-label={comment.username ? `Open ${comment.author}'s profile` : "Profile unavailable"}>
+        <Avatar initials={comment.initials} tone="lavender" size="sm" src={comment.avatarUrl}/>
+      </button>
       <div className="comment-content">
-        <div className="comment-meta"><strong>{comment.author}</strong><span>@{comment.handle}</span></div>
+        <div className="comment-meta">
+          <button type="button" disabled={!comment.username} onClick={() => comment.username && navigate("/members/" + encodeURIComponent(comment.username))}>{comment.author}</button>
+          <span>@{comment.handle}</span>
+        </div>
         <p>{comment.body}</p>
-        {!nested && user && <button className="comment-reply" onClick={() => { setReplyTo(comment.id); setDraft(""); }}>Reply</button>}
+        {user && <button className="comment-reply" onClick={() => chooseReply(comment)}>Reply</button>}
         {comments.filter((child) => child.parent_comment_id === comment.id).map((child) => renderComment(child, true))}
       </div>
     </div>
   );
 
+  const replyTarget = comments.find((comment) => comment.id === replyTo);
   return (
     <div className="comment-overlay" role="dialog" aria-modal="true" aria-label="Post comments">
       <section className="comment-panel">
         <header><div><div className="eyebrow">COMMUNITY CONVERSATION</div><h3>Comments & replies</h3></div><button className="icon-button" onClick={onClose} aria-label="Close comments"><X size={19}/></button></header>
+        {commentError && <div className="comment-error" role="alert">{commentError}</div>}
         {!configured || postId.startsWith("sample-")
           ? <div className="comment-empty">Comments are available on connected member posts. This sample post is only for preview.</div>
           : loading ? <div className="comment-empty">Loading comments…</div>
@@ -658,15 +688,14 @@ function CommentThread({ postId, setNotice, onClose, onChanged }: { postId: stri
             ? <div className="comment-empty">No comments yet. Start the conversation.</div>
             : <div className="comment-list">{comments.filter((comment) => !comment.parent_comment_id).map((comment) => renderComment(comment))}</div>}
         {configured && !postId.startsWith("sample-") && <form className="comment-form" onSubmit={submit}>
-          {replyTo && <div className="replying-to">Replying to a comment <button type="button" onClick={() => setReplyTo(null)}>Cancel</button></div>}
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder={user ? "Write a thoughtful reply…" : "Sign in to comment"} disabled={!user}/>
-          <button className="button-primary" type="submit" disabled={!user || busy || !draft.trim()}>{busy ? "Posting…" : "Post comment"} <Send size={14}/></button>
+          {replyTo && <div className="replying-to">Replying to <strong>{replyTarget ? replyTarget.author : "comment"}</strong><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></div>}
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder={user ? (replyTo ? "Write your reply…" : "Write a comment…") : "Sign in to comment"} disabled={!user}/>
+          <button className="button-primary" type="submit" disabled={!user || busy || !draft.trim()}>{busy ? "Posting…" : replyTo ? "Post reply" : "Post comment"} <Send size={14}/></button>
         </form>}
       </section>
     </div>
   );
 }
-
 function FunZonePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
