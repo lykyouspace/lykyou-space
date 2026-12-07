@@ -1985,7 +1985,6 @@ function UpdatesPage({ setNotice }: { setNotice: (message: string) => void }) {
 }
 function HashtagPage({ tag }: { tag: string }) {
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [posts,setPosts] = useState<any[]>([]);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
@@ -1998,7 +1997,7 @@ function HashtagPage({ tag }: { tag: string }) {
       const safeTag=tag.replace(/[^a-z0-9_]/gi,"");
       const {data,error:queryError}=await supabase.from("posts").select("id,author_id,body,created_at,post_type,media_url").eq("status","published").ilike("body","%#"+safeTag+"%").order("created_at",{ascending:false}).limit(200);
       if(queryError){if(active){setError(queryError.message);setLoading(false);}return;}
-      const rows=(data??[]).filter((row:any)=>new RegExp("(^|\\\\s)#"+safeTag+"(?=$|\\\\s|[.,!?])","i").test(row.body??""));
+      const rows=(data??[]).filter((row:any)=>new RegExp("(^|\\s)#"+safeTag+"(?=$|\\s|[.,!?])","i").test(row.body??""));
       const authorIds=[...new Set(rows.map((row:any)=>row.author_id))];
       const postIds=rows.map((row:any)=>row.id);
       const [{data:profiles},{data:likes},{data:comments}]=await Promise.all([
