@@ -315,12 +315,11 @@ function SpacePages() {
     await refreshFeed();
   };
 
-  const editPost = async (id: string, currentBody: string) => {
-    if (!user || !supabase) return;
-    const nextBody = window.prompt("Edit your post", currentBody);
-    if (nextBody === null || !nextBody.trim()) return;
+  const editPost = async (id: string, nextBody: string) => {
+    if (!user || !supabase || !nextBody.trim()) return;
     const { error } = await supabase.from("posts").update({ body: nextBody.trim() }).eq("id", id).eq("author_id", user.id);
-    if (error) setNotice(error.message); else { setNotice("Your post was updated."); await refreshFeed(); }
+    if (error) setNotice("Your post could not be updated: " + error.message);
+    else { setNotice("Your post was updated."); await refreshFeed(); }
   };
   const deletePost = async (id: string) => {
     if (!user || !supabase) return;
@@ -486,6 +485,12 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
     if (postId) setCommentPostId(postId);
   }, [location.search]);
   const [reportPostId, setReportPostId] = useState<string | null>(null);
+  const [editingPostId,setEditingPostId] = useState<string|null>(null);
+  const [editDraft,setEditDraft] = useState("");
+  const [editBusy,setEditBusy] = useState(false);
+  const startEdit=(id:string,text:string)=>{setEditingPostId(id);setEditDraft(text);};
+  const cancelEdit=()=>{if(!editBusy){setEditingPostId(null);setEditDraft("");}};
+  const saveEdit=async(id:string)=>{if(!editDraft.trim()||editBusy)return;setEditBusy(true);await editPost(id,editDraft.trim());setEditingPostId(null);setEditDraft("");setEditBusy(false);};
   const focusComposer = () => { const field = document.querySelector(".composer textarea"); if (field instanceof HTMLTextAreaElement) field.focus(); };
 
   return (
@@ -521,8 +526,14 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
               onComments={setCommentPostId}
               onReport={setReportPostId}
               isMine={post.authorId === userId}
-              onEdit={editPost}
+              onEdit={startEdit}
               onDelete={deletePost}
+              editing={editingPostId===post.id}
+              editDraft={editDraft}
+              setEditDraft={setEditDraft}
+              onSaveEdit={saveEdit}
+              onCancelEdit={cancelEdit}
+              editBusy={editBusy}
             />
           ))}
           {posts.length === 0 && (
