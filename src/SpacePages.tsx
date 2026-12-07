@@ -432,7 +432,7 @@ function SpacePages() {
         {location.pathname === "/bookmarks" && <BookmarksPage/>}
         {location.pathname === "/settings" && <SettingsPage/>}
         {location.pathname === "/terms" && <TermsPage/>}
-        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/my-space", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/terms", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine", "/lykn-archive", "/updates", "/fandom-lab"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && <PlaceholderPage title={current.label} go={go}/>}
+        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/my-space", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/terms", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine", "/lykn-archive", "/updates", "/fandom-lab"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && !location.pathname.startsWith("/hashtag/") && <PlaceholderPage title={current.label} go={go}/>}
       </main>
       <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span><NavLink to="/terms">Terms &amp; Disclaimer</NavLink></footer>
     </div>
