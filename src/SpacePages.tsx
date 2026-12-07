@@ -1357,7 +1357,7 @@ function BiasCornerPage() {
     setPosts(rows.map((row:any,i:number)=>{
       const profile:any=profileMap.get(row.author_id);
       const mins=Math.max(0,Math.floor((Date.now()-new Date(row.created_at).getTime())/60000));
-      return {id:row.id,authorId:row.author_id,name:profile?.display_name??"LYKYOU",handle:profile?.username?"@"+profile.username:"@lykyou",initials:(profile?.display_name??"L").slice(0,1).toUpperCase(),avatarUrl:profile?.avatar_url??undefined,mediaUrl:row.media_url??undefined,text:row.body.replace(/\s*#BiasCorner\b/gi,"").replace(/\s*#Bias(?:WILLIAM|LEGO|NUT|HONG|TUI|OT5)\b/gi,"").trim(),tags:["Bias Corner"],likes:likeCounts[row.id]||0,comments:commentCounts[row.id]||0,time:mins<1?"just now":mins<60?mins+"m ago":mins<1440?Math.floor(mins/60)+"h ago":Math.floor(mins/1440)+"d ago",tone:["lavender","mint","pink","blue","orange"][i%5]};
+      return {id:row.id,authorId:row.author_id,name:profile?.display_name??"LYKYOU",handle:profile?.username?"@"+profile.username:"@lykyou",initials:(profile?.display_name??"L").slice(0,1).toUpperCase(),avatarUrl:profile?.avatar_url??undefined,mediaUrl:row.media_url??undefined,text:row.body.replace(/\s*#BiasCorner\b/gi,"").replace(/\s*#Bias(?:WILLIAM|LEGO|NUT|HONG|TUI|OT5)\b/gi,"").trim(),tags:(row.body.match(/#[a-z0-9_]+/gi)??[]).map((tag:string)=>tag.slice(1)),likes:likeCounts[row.id]||0,comments:commentCounts[row.id]||0,time:mins<1?"just now":mins<60?mins+"m ago":mins<1440?Math.floor(mins/60)+"h ago":Math.floor(mins/1440)+"d ago",tone:["lavender","mint","pink","blue","orange"][i%5]};
     }));
     setPostLoading(false);
   },[configured,user?.id,activeSpace]);
