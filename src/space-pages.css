@@ -4707,3 +4707,12 @@ html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff
 .space-pages .hashtag-sort{display:flex;gap:8px;margin:18px 0 20px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#ffffff05}
 .space-pages .hashtag-sort button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 12px 'DM Sans',sans-serif;cursor:pointer}
 .space-pages .hashtag-sort button.active{background:#a78bfa20;color:#d9ccff}
+
+/* Make existing replies explicitly expandable inside each community thread. */
+.space-pages .comment-thread-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:5px}
+.space-pages .comment-thread-actions button{padding:0;border:0;background:transparent;color:#bcaeff;font-size:10px;font-weight:750;cursor:pointer}
+.space-pages .comment-thread-actions button:hover{text-decoration:underline}
+.space-pages .comment-view-replies{color:#a9abd0!important}
+.space-pages .comment-total{margin:5px 0 0;color:var(--muted);font-size:11px}
+.space-pages .comment-panel>header{flex:none}
+.space-pages .comment-list{flex:1;min-height:0}
