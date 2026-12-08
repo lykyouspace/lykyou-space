@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { FormEvent, ReactNode } from "react";
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, Headphones,
@@ -561,7 +562,7 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
           </section>
         </div>
       </div>
-      {commentPostId && <CommentThread postId={commentPostId} onClose={() => setCommentPostId(null)} onChanged={refreshFeed}/>}
+      {commentPostId && createPortal(<div className="space-pages comment-portal-root"><CommentThread postId={commentPostId} onClose={() => setCommentPostId(null)} onChanged={refreshFeed}/></div>, document.body)}
       {reportPostId && <ReportForm postId={reportPostId} setNotice={setNotice} onClose={() => setReportPostId(null)}/>}
     </>
   );
@@ -1368,7 +1369,7 @@ function BiasCornerPage() {
     </div>
     <SectionHeading eyebrow="FIND YOUR BIAS TWIN" title="Fans in your orbit" note="Members who have selected one or more of the same bias choices."/>
     {!user?<div className="universe-empty">Sign in and set your bias to discover fans with shared favourites. <button className="text-link" onClick={()=>navigate("/login")}>Sign in <ArrowRight size={13}/></button></div>:loading?<div className="universe-empty">Finding your bias twins…</div>:error?<div className="universe-empty">Bias matching will appear when your profile is ready.</div>:!own?.bias?.length?<div className="universe-empty">Choose at least one bias in your profile to see matching LYKYOUs.</div>:matches.length===0?<div className="universe-empty">No matches yet. As more LYKYOUs join and set their bias, they will appear here.</div>:<div className="bias-match-grid">{matches.map(person=><article className="bias-match-card" key={person.id}><div className="member-result-avatar">{person.avatar_url?<ProfileMediaImage src={person.avatar_url} alt=""/>:person.display_name.slice(0,1)}</div><div><strong>{person.display_name}</strong><span>@{person.username}</span><small>{(person.bias??[]).filter((n:string)=>own.bias.includes(n)).join(" · ")}</small></div></article>)}</div>}
-    {commentPostId&&<CommentThread postId={commentPostId} onClose={()=>setCommentPostId(null)} onChanged={loadPosts}/>}
+    {commentPostId&&createPortal(<div className="space-pages comment-portal-root"><CommentThread postId={commentPostId} onClose={()=>setCommentPostId(null)} onChanged={loadPosts}/></div>,document.body)}
     <div className="bias-corner-footer"><span>✦</span><div><strong>Your bias is your choice. OT5 is always welcome.</strong><p>All five members are celebrated equally here. No rankings, no pressure.</p></div></div>
   </>;
 }
