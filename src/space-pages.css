@@ -4716,3 +4716,9 @@ html[data-space-theme="daylight"] .project-alpha-lykn-video-card{background:#fff
 .space-pages .comment-total{margin:5px 0 0;color:var(--muted);font-size:11px}
 .space-pages .comment-panel>header{flex:none}
 .space-pages .comment-list{flex:1;min-height:0}
+
+/* Reply threads are portalled to the document body so app stacking contexts and mobile navigation cannot cover them. */
+.comment-portal-root{position:relative;z-index:2147483000!important}
+.comment-portal-root .comment-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;display:grid!important;place-items:center;pointer-events:auto}
+.comment-portal-root .comment-panel{position:relative;z-index:1;pointer-events:auto}
+@media(max-width:640px){.comment-portal-root .comment-overlay{padding:0!important;align-items:end!important}.comment-portal-root .comment-panel{width:100%;max-height:calc(100dvh - env(safe-area-inset-top))!important;border-radius:18px 18px 0 0}}
