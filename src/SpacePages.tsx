@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import type { FormEvent, ReactNode } from "react";
 import {
   ArrowRight, Bell, BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, Headphones,
@@ -472,20 +471,18 @@ function HomePage({ go, posts, liked, toggleLike, bookmarked, toggleBookmark, dr
   </div>;
 }
 function Composer({ draft, setDraft, submitPost, postType, setPostType, postImage, setPostImage }: any) { return <><form className="composer" onSubmit={submitPost}><Avatar initials="Y" tone="mint"/><div className="composer-main"><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What's on your LYKN-loving mind?" rows={2}/>{postImage&&<div className="composer-file-name">Attached: {postImage.name} <button type="button" onClick={()=>setPostImage(null)}>Remove</button></div>}<div className="composer-actions"><select className="composer-type-select" value={postType} onChange={e=>setPostType(e.target.value)} aria-label="Post type"><option value="text">Share a post</option><option value="question">Ask the community</option></select><label className="composer-attach"><Image size={15}/> Add photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPostImage(e.target.files?.[0]||null)}/></label><span><Sparkles size={14}/> Share a fandom moment</span><button className="button-primary button-small" type="submit" disabled={!draft.trim()&&!postImage}><Send size={14}/> Publish</button></div></div></form><p className="media-storage-note media-storage-note-compact">Limited media storage: upload only necessary, compressed images (max 3 MB). For videos, use YouTube links or embeds; use external URLs for other large media.</p></>; }
-function PostCard({ post, liked, bookmarked, toggleLike, toggleBookmark, onComments, onReport, isMine, onEdit, onDelete, editing = false, editDraft = "", setEditDraft, onSaveEdit, onCancelEdit, editBusy = false }: any) {
+function PostCard({ post, liked, bookmarked, toggleLike, toggleBookmark, onCommentsChanged, onReport, isMine, onEdit, onDelete, editing = false, editDraft = "", setEditDraft, onSaveEdit, onCancelEdit, editBusy = false, initialCommentsOpen = false }: any) {
   const navigate = useNavigate();
+  const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
+  useEffect(() => { if (initialCommentsOpen) setCommentsOpen(true); }, [initialCommentsOpen]);
   const openAuthor = () => { if (post.username) navigate("/members/" + encodeURIComponent(post.username)); };
-  return <article className="post-card"><div className="post-head"><button type="button" className="post-avatar-link" onClick={openAuthor} disabled={!post.username} aria-label={post.username ? `Open ${post.name}'s profile` : "Profile unavailable"}><Avatar initials={post.initials} tone={post.tone} src={post.avatarUrl}/></button><div className="post-author"><button type="button" className="post-author-name" onClick={openAuthor} disabled={!post.username}>{post.name}</button><span>{post.handle} · {post.time}</span></div>{isMine && <div className="post-owner-actions">{!editing&&<button onClick={()=>onEdit(post.id,post.text)}>Edit</button>}<button onClick={()=>onDelete(post.id)}>Delete</button></div>}<button className="icon-button post-more" aria-label="Report post" onClick={() => onReport(post.id)}><MoreHorizontal size={19}/></button></div>{editing?<form className="post-inline-edit" onSubmit={e=>{e.preventDefault();void onSaveEdit(post.id);}}><textarea value={editDraft} onChange={e=>setEditDraft(e.target.value)} rows={4} maxLength={3000} aria-label="Edit your post"/><div><button type="button" className="button-outline" onClick={onCancelEdit} disabled={editBusy}>Cancel</button><button type="submit" className="button-primary button-small" disabled={editBusy||!editDraft.trim()}>{editBusy?"Saving…":"Save changes"}</button></div></form>:<p className="post-copy">{post.text}</p>}{post.mediaUrl&&<img className="post-media" src={post.mediaUrl} alt="Post attachment" loading="lazy"/>}<div className="post-tags">{post.tags.map((tag: string) => <button type="button" className="post-hashtag" key={tag} onClick={()=>navigate("/hashtag/"+encodeURIComponent(tag.replace(/^#/,"")))}>#{tag.replace(/ /g, "")}</button>)}</div><div className="post-actions"><button className={liked ? "is-liked" : ""} onClick={() => toggleLike(post.id)}><Heart size={17} fill={liked ? "currentColor" : "none"}/>{post.likes}</button><button onClick={() => onComments(post.id)}><MessageCircle size={17}/>{post.comments} replies</button><button className={bookmarked ? "is-saved" : ""} onClick={() => toggleBookmark(post.id)}><Bookmark size={17} fill={bookmarked ? "currentColor" : "none"}/><span className="sr-only">Save post</span></button></div></article>;
+  return <article className="post-card"><div className="post-head"><button type="button" className="post-avatar-link" onClick={openAuthor} disabled={!post.username} aria-label={post.username ? `Open ${post.name}'s profile` : "Profile unavailable"}><Avatar initials={post.initials} tone={post.tone} src={post.avatarUrl}/></button><div className="post-author"><button type="button" className="post-author-name" onClick={openAuthor} disabled={!post.username}>{post.name}</button><span>{post.handle} · {post.time}</span></div>{isMine && <div className="post-owner-actions">{!editing&&<button onClick={()=>onEdit(post.id,post.text)}>Edit</button>}<button onClick={()=>onDelete(post.id)}>Delete</button></div>}<button className="icon-button post-more" aria-label="Report post" onClick={() => onReport(post.id)}><MoreHorizontal size={19}/></button></div>{editing?<form className="post-inline-edit" onSubmit={e=>{e.preventDefault();void onSaveEdit(post.id);}}><textarea value={editDraft} onChange={e=>setEditDraft(e.target.value)} rows={4} maxLength={3000} aria-label="Edit your post"/><div><button type="button" className="button-outline" onClick={onCancelEdit} disabled={editBusy}>Cancel</button><button type="submit" className="button-primary button-small" disabled={editBusy||!editDraft.trim()}>{editBusy?"Saving…":"Save changes"}</button></div></form>:<p className="post-copy">{post.text}</p>}{post.mediaUrl&&<img className="post-media" src={post.mediaUrl} alt="Post attachment" loading="lazy"/>}<div className="post-tags">{post.tags.map((tag: string) => <button type="button" className="post-hashtag" key={tag} onClick={()=>navigate("/hashtag/"+encodeURIComponent(tag.replace(/^#/,"")))}>#{tag.replace(/ /g, "")}</button>)}</div><div className="post-actions"><button className={liked ? "is-liked" : ""} onClick={() => toggleLike(post.id)}><Heart size={17} fill={liked ? "currentColor" : "none"}/>{post.likes}</button><button type="button" aria-expanded={commentsOpen} onClick={() => setCommentsOpen((open: boolean) => !open)}><MessageCircle size={17}/>{post.comments} replies</button><button className={bookmarked ? "is-saved" : ""} onClick={() => toggleBookmark(post.id)}><Bookmark size={17} fill={bookmarked ? "currentColor" : "none"}/><span className="sr-only">Save post</span></button></div>{commentsOpen && <CommentThread postId={post.id} onClose={() => setCommentsOpen(false)} onChanged={onCommentsChanged ?? (async () => {})}/>}</article>;
 }
 function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike, bookmarked, toggleBookmark, activeFilter, setActiveFilter, setNotice, draft, setDraft, submitPost, feedLoaded, feedIsLive, refreshFeed, postType, setPostType, postImage, setPostImage }: any) {
   const location = useLocation();
   const navigate = useNavigate();
   const filters = ["For you", "Friends", "Questions", "Fan projects"];
-  const [commentPostId, setCommentPostId] = useState<string | null>(null);
-  useEffect(() => {
-    const postId = new URLSearchParams(location.search).get("post");
-    if (postId) setCommentPostId(postId);
-  }, [location.search]);
+  const requestedPostId = new URLSearchParams(location.search).get("post");
   const [reportPostId, setReportPostId] = useState<string | null>(null);
   const [editingPostId,setEditingPostId] = useState<string|null>(null);
   const [editDraft,setEditDraft] = useState("");
@@ -525,7 +522,8 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
               bookmarked={bookmarked.includes(post.id)}
               toggleLike={toggleLike}
               toggleBookmark={toggleBookmark}
-              onComments={setCommentPostId}
+              onCommentsChanged={refreshFeed}
+              initialCommentsOpen={requestedPostId === post.id}
               onReport={setReportPostId}
               isMine={post.authorId === userId}
               onEdit={startEdit}
@@ -562,7 +560,6 @@ function CommunityPage({ posts, userId, editPost, deletePost, liked, toggleLike,
           </section>
         </div>
       </div>
-      {commentPostId && createPortal(<div className="space-pages comment-portal-root"><CommentThread postId={commentPostId} onClose={() => setCommentPostId(null)} onChanged={refreshFeed}/></div>, document.body)}
       {reportPostId && <ReportForm postId={reportPostId} setNotice={setNotice} onClose={() => setReportPostId(null)}/>}
     </>
   );
@@ -630,12 +627,12 @@ function CommentThread({ postId, onClose, onChanged }: { postId: string; onClose
         {expanded && children.map((child) => renderComment(child, true))}</div></div>;
   };
   const replyTarget = comments.find((comment) => comment.id === replyTo); const rootComments = comments.filter((comment) => !comment.parent_comment_id);
-  return <div className="comment-overlay" role="dialog" aria-modal="true" aria-label="Post comments and replies"><section className="comment-panel">
+  return <section className="comment-inline-thread" aria-label="Post comments and replies">
     <header><div><div className="eyebrow">COMMUNITY CONVERSATION</div><h3>Comments & replies</h3><p className="comment-total">{comments.length} {comments.length === 1 ? "message" : "messages"}</p></div><button type="button" className="icon-button" onClick={onClose} aria-label="Close comments"><X size={19}/></button></header>
     {commentError && <div className="comment-error" role="alert">{commentError}</div>}
     {!configured || postId.startsWith("sample-") ? <div className="comment-empty">Comments are available on connected member posts. This sample post is only for preview.</div> : loading ? <div className="comment-empty">Loading comments and replies…</div> : rootComments.length === 0 ? <div className="comment-empty">No comments yet. Start the conversation.</div> : <div className="comment-list">{rootComments.map((comment) => renderComment(comment))}</div>}
     {configured && !postId.startsWith("sample-") && <form className="comment-form" onSubmit={submit}>{replyTo && <div className="replying-to">Replying to <strong>{replyTarget ? replyTarget.author : "comment"}</strong><button type="button" onClick={() => setReplyTo(null)}>Cancel</button></div>}<textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={2000} placeholder={user ? (replyTo ? "Write your reply…" : "Write a comment…") : "Sign in to comment"} disabled={!user}/><button className="button-primary" type="submit" disabled={!user || busy || !draft.trim()}>{busy ? "Posting…" : replyTo ? "Post reply" : "Post comment"} <Send size={14}/></button></form>}
-  </section></div>;
+  </section>;
 }
 function FunZonePage() {
   const navigate = useNavigate();
@@ -1248,7 +1245,6 @@ function BiasCornerPage() {
   const [photo,setPhoto] = useState<File|null>(null);
   const [busy,setBusy] = useState(false);
   const [liked,setLiked] = useState<string[]>([]);
-  const [commentPostId,setCommentPostId] = useState<string|null>(null);
   const [editingPostId,setEditingPostId] = useState<string|null>(null);
   const [editDraft,setEditDraft] = useState("");
   const [editBusy,setEditBusy] = useState(false);
@@ -1360,7 +1356,7 @@ function BiasCornerPage() {
       <SectionHeading eyebrow="COMMUNITY FEED" title={activeSpace==="OT5"?"All five. Always.":activeSpace+" appreciation"} note={"Posts shared specifically in the "+(activeSpace==="OT5"?"OT5":"#"+activeSpace)+" space appear here."}/>
       <form className="composer bias-post-composer" onSubmit={publish}><Avatar initials={(own?.display_name??"Y").slice(0,1).toUpperCase()} tone="lavender" src={own?.avatar_url}/><div className="composer-main"><textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={3} maxLength={3000} placeholder={user?"Share something in "+(activeSpace==="OT5"?"the OT5 space":activeSpace+"'s space")+" — photos, fan art, edits or appreciation…":"Sign in to share with the Bias Corner community"} disabled={!user}/>{photo&&<div className="composer-file-name">Attached: {photo.name} <button type="button" onClick={()=>setPhoto(null)}>Remove</button></div>}<div className="composer-actions"><label className="composer-attach"><Image size={15}/> Add photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label><span><Heart size={14}/> Keep it kind and credit creators</span><button className="button-primary button-small" type="submit" disabled={!user||busy||(!draft.trim()&&!photo)}>{busy?"Publishing…":"Publish to "+activeSpace} <Send size={14}/></button></div></div></form><p className="media-storage-note media-storage-note-compact">Limited media storage: upload only necessary, compressed images (max 3 MB). For videos, use YouTube links or embeds; use external URLs for other large media.</p>
       {error&&<div className="auth-message error">{error}</div>}
-      {postLoading?<div className="universe-empty">Loading Bias Corner posts…</div>:posts.length===0?<EmptyState title="Be the first to post" text={"Start "+(activeSpace==="OT5"?"the OT5 space":activeSpace+"'s space")+" with an appreciation post, favourite photo or fan creation."}/>:<div className="post-list">{posts.map(post=><PostCard key={post.id} post={post} liked={liked.includes(post.id)} bookmarked={false} toggleLike={togglePostLike} toggleBookmark={()=>{}} onComments={setCommentPostId} onReport={()=>setError("Use the main Community page to report a post.")} isMine={post.authorId===user?.id} onEdit={startEdit} onDelete={removePost} editing={editingPostId===post.id} editDraft={editDraft} setEditDraft={setEditDraft} onSaveEdit={saveEdit} onCancelEdit={cancelEdit} editBusy={editBusy}/>)}</div>}
+      {postLoading?<div className="universe-empty">Loading Bias Corner posts…</div>:posts.length===0?<EmptyState title="Be the first to post" text={"Start "+(activeSpace==="OT5"?"the OT5 space":activeSpace+"'s space")+" with an appreciation post, favourite photo or fan creation."}/>:<div className="post-list">{posts.map(post=><PostCard key={post.id} post={post} liked={liked.includes(post.id)} bookmarked={false} toggleLike={togglePostLike} toggleBookmark={()=>{}} onCommentsChanged={loadPosts} onReport={()=>setError("Use the main Community page to report a post.")} isMine={post.authorId===user?.id} onEdit={startEdit} onDelete={removePost} editing={editingPostId===post.id} editDraft={editDraft} setEditDraft={setEditDraft} onSaveEdit={saveEdit} onCancelEdit={cancelEdit} editBusy={editBusy}/>)}</div>}
     </section>
     <div className="bias-corner-grid">
       <article className="bias-corner-card"><span className="eyebrow">MY BIAS</span><h3>{loading?"Loading…":own?.bias?.length?own.bias.join(" · "):"Not chosen yet"}</h3><p>Your top favourites, exactly how you want to celebrate them.</p><button className="text-link" onClick={()=>navigate("/profile")}>Choose my bias <ArrowRight size={13}/></button></article>
@@ -1369,7 +1365,6 @@ function BiasCornerPage() {
     </div>
     <SectionHeading eyebrow="FIND YOUR BIAS TWIN" title="Fans in your orbit" note="Members who have selected one or more of the same bias choices."/>
     {!user?<div className="universe-empty">Sign in and set your bias to discover fans with shared favourites. <button className="text-link" onClick={()=>navigate("/login")}>Sign in <ArrowRight size={13}/></button></div>:loading?<div className="universe-empty">Finding your bias twins…</div>:error?<div className="universe-empty">Bias matching will appear when your profile is ready.</div>:!own?.bias?.length?<div className="universe-empty">Choose at least one bias in your profile to see matching LYKYOUs.</div>:matches.length===0?<div className="universe-empty">No matches yet. As more LYKYOUs join and set their bias, they will appear here.</div>:<div className="bias-match-grid">{matches.map(person=><article className="bias-match-card" key={person.id}><div className="member-result-avatar">{person.avatar_url?<ProfileMediaImage src={person.avatar_url} alt=""/>:person.display_name.slice(0,1)}</div><div><strong>{person.display_name}</strong><span>@{person.username}</span><small>{(person.bias??[]).filter((n:string)=>own.bias.includes(n)).join(" · ")}</small></div></article>)}</div>}
-    {commentPostId&&createPortal(<div className="space-pages comment-portal-root"><CommentThread postId={commentPostId} onClose={()=>setCommentPostId(null)} onChanged={loadPosts}/></div>,document.body)}
     <div className="bias-corner-footer"><span>✦</span><div><strong>Your bias is your choice. OT5 is always welcome.</strong><p>All five members are celebrated equally here. No rankings, no pressure.</p></div></div>
   </>;
 }
