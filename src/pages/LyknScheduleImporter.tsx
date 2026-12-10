@@ -38,7 +38,7 @@ function parseSchedule(raw: string): ScheduleDraft[] {
     const artistPart = pieces.find((part) => /^artist\s*:/i.test(part)) || "";
     const memberText = artistPart.replace(/^artist\s*:/i, "").replace(/\*+/g, "").trim();
     const memberNames = MEMBERS.filter((name) => new RegExp("(^|[^A-Z])" + name + "([^A-Z]|$)", "i").test(memberText));
-    const member = memberNames.length === 1 ? memberNames[0] : "LYKN";
+    const assignedMembers = memberNames.length ? memberNames : ["LYKN"];
     const updated = /\[\s*UPDATE\s*\]/i.test(block);
     const clean = pieces.filter((part) => !/^artist\s*:/i.test(part)).map((part) => part.replace(/\[\s*UPDATE\s*\]/gi, "").replace(/\*+/g, "").trim()).filter(Boolean);
     let time = "TBA";
@@ -58,9 +58,10 @@ function parseSchedule(raw: string): ScheduleDraft[] {
       time = String(hour % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour >= 12 ? " PM" : " AM") + " (GMT" + (offset >= 0 ? "+" : "") + offset + ")";
       timeIsTba = false;
     }
-    const title = clean[0] || "Schedule entry";
-    const location = clean.slice(1).join(" · ");
-    parsed.push({ id: parsed.length + 1, day, dayEnd, time, title, location, member, updated, timeIsTba, hour, minute, offset });
+    const detailParts = clean.slice(timeText ? 1 : 0);
+    const title = detailParts[0] || "Schedule entry";
+    const location = detailParts.slice(1).join(" · ");
+    for (const member of assignedMembers) parsed.push({ id: parsed.length + 1, day, dayEnd, time, title, location, member, updated, timeIsTba, hour, minute, offset });
   }
   return parsed;
 }
