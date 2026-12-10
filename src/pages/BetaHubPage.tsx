@@ -64,7 +64,7 @@ export default function BetaHubPage() {
   if(!active)return <main className="beta-hub"><Link to="/" className="bh-back"><ArrowLeft size={15}/> LYKYOU Space</Link><div className="bh-empty"><Sparkles/><h1>Beta access required</h1><p>This area is reserved for selected LYKYOU Space Explorers with active access. If you were selected, sign in with the same email address used for your beta application and contact the team if access hasn't appeared yet.</p><Link to="/beta">View beta information</Link></div></main>;
   return <main className="beta-hub"><div className="bh-shell">
     <Link to="/" className="bh-back"><ArrowLeft size={15}/> Back to LYKYOU Space</Link>
-    <header className="bh-hero"><span className="bh-kicker"><Sparkles size={14}/> PRIVATE EXPLORER SPACE</span><h1>Welcome to the <em>Explorer Zone</em></h1><p>Your feedback, ideas and bug reports help shape LYKYOU Space before public launch.</p><span className="bh-badge"><CheckCircle2 size={14}/> FOUNDING EXPLORER</span></header>
+    <header className="bh-hero"><span className="bh-kicker"><Sparkles size={14}/> PRIVATE EXPLORER SPACE</span><h1>Welcome to the <em>Explorer Zone</em></h1><p>Your feedback, ideas and bug reports help shape LYKYOU Space before public launch.</p><span className="bh-badge"><CheckCircle2 size={14}/> EARLY ACCESS CREW</span></header>
     {error&&<p className="bh-alert error">{error}</p>}{message&&<p className="bh-alert">{message}</p>}
     <section className="bh-section bh-welcome" id="welcome">
       <div className="bh-section-title"><CheckCircle2/><div><h2>Start here: your beta tester guide</h2><p>A quick guide to help you test LYKYOU Space clearly and safely.</p></div></div>
@@ -111,6 +111,6 @@ export default function BetaHubPage() {
     <section className="bh-section" id="updates"><div className="bh-section-title"><Sparkles/><div><h2>Release notes</h2><p>What's changed in the latest beta updates.</p></div></div>
       {notes.length?notes.map(x=><article className="bh-item" key={x.id}><b>{x.version_label&&x.version_label+" · "}{x.title}</b><p>{x.body}</p><small>{x.published_at?new Date(x.published_at).toLocaleDateString():""}</small></article>):<p className="bh-muted">No release notes yet.</p>}
     </section>
-    <footer className="bh-footer">Thank you for helping build LYKYOU Space. Your early-crew recognition stays with your account after beta ends.</footer>
+    <footer className="bh-footer">Thank you for helping build LYKYOU Space. Your Early Access Crew recognition stays with your account after beta ends.</footer>
   </div></main>;
 }
