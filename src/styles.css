@@ -1120,3 +1120,25 @@ img { display: block; }
 
 /* Clear, reusable guidance beside every media-upload control. */
 .media-storage-note { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid rgba(167, 139, 250, .24); border-radius: 10px; background: rgba(124, 58, 237, .07); color: var(--text-muted, #b9b5cc); font-size: 12px; line-height: 1.55; }
+
+
+/* Admin HQ bulk LYKN schedule importer */
+.lykn-bulk-importer{display:grid;gap:16px}
+.lykn-bulk-importer .admin-section-heading h3{display:flex;align-items:center;gap:9px}
+.lykn-import-controls{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;max-width:520px}
+.lykn-import-controls label,.lykn-import-paste-label{display:grid;gap:7px;color:var(--admin-muted,#a9abd0);font-size:12px;font-weight:700}
+.lykn-import-controls input,.lykn-import-controls select,.lykn-import-paste-label textarea,.lykn-import-row input,.lykn-import-row select{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--admin-line,rgba(169,157,255,.22));border-radius:10px;background:var(--admin-panel,#151a31);color:inherit;font:inherit}
+.lykn-import-paste-label textarea{resize:vertical;min-height:190px;line-height:1.55;font-size:13px}
+.lykn-import-actions{display:flex;gap:9px;flex-wrap:wrap}
+.lykn-import-actions button,.lykn-import-preview>.button-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.lykn-import-preview{display:grid;gap:12px;padding:16px;border:1px solid var(--admin-line,rgba(169,157,255,.22));border-radius:16px;background:rgba(124,58,237,.055)}
+.lykn-import-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lykn-import-preview-heading span{font-size:11px;color:var(--admin-muted,#a9abd0)}
+.lykn-import-row{display:grid;gap:9px;padding:13px;border:1px solid var(--admin-line,rgba(169,157,255,.18));border-radius:12px;background:var(--admin-panel,#151a31)}
+.lykn-import-row-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lykn-import-row-top>strong{font-size:12px}
+.lykn-import-row-top>span{padding:4px 7px;border-radius:5px;background:rgba(255,179,107,.14);color:#ffbf86;font-size:9px;font-weight:850}
+.lykn-import-row-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.lykn-import-remove{justify-self:start;padding:3px 0;border:0;background:none;color:#f59aab;font-size:11px;font-weight:700;cursor:pointer}
+.lykn-import-preview>small{color:var(--admin-muted,#a9abd0);font-size:11px;line-height:1.5}
+@media(max-width:600px){.lykn-import-controls{grid-template-columns:minmax(0,1fr) 110px}.lykn-import-row-fields{grid-template-columns:1fr}.lykn-import-preview{padding:11px}}
