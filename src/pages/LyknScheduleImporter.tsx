@@ -118,7 +118,7 @@ export default function LyknScheduleImporter() {
     setNotice("");
     try {
       const { data: existing, error: loadError } = await supabase.from("lykn_schedule_entries")
-        .select("member_name,title,starts_at").eq("status", "published").gte("starts_at", new Date(y, m - 1, 1).toISOString())
+        .select("id,member_name,title,starts_at").eq("status", "published").gte("starts_at", new Date(y, m - 1, 1).toISOString())
         .lt("starts_at", new Date(y, m, 1).toISOString()).limit(500);
       if (loadError) throw loadError;
       const rows = drafts.map((item) => ({
@@ -134,19 +134,36 @@ export default function LyknScheduleImporter() {
         created_by: user.id,
         published_at: new Date().toISOString(),
       }));
-      const isDuplicate = (row: typeof rows[number]) => (existing ?? []).some((old: any) =>
-        old.member_name === row.member_name &&
-        old.title.replace(/\s*\(\s*\d+–\d+\s+\w+\s*\)$/, "") === row.title.replace(/\s*\(\s*\d+–\d+\s+\w+\s*\)$/, "") &&
-        new Date(old.starts_at).toDateString() === new Date(row.starts_at).toDateString()
-      );
-      const uniqueRows = rows.filter((row) => !isDuplicate(row));
-      if (!uniqueRows.length) {
+      const dateKey = (value: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
+      const baseTitle = (value: string) => value.replace(/\s*\(\s*\d+–\d+\s+\w+\s*\)$/, "").trim().toLowerCase();
+      const toInsert: typeof rows = [];
+      const toUpdate: Array<{ id: string; row: typeof rows[number] }> = [];
+      let skipped = 0;
+      for (const row of rows) {
+        const match = (existing ?? []).find((old: any) =>
+          old.member_name === row.member_name &&
+          baseTitle(old.title) === baseTitle(row.title) &&
+          dateKey(old.starts_at) === dateKey(row.starts_at)
+        );
+        if (!match) toInsert.push(row);
+        else if (drafts.find((draft) => draft.member === row.member_name && draft.title.trim() === row.title.replace(/\s*\(\s*\d+–\d+\s+\w+\s*\)$/, "").trim() && draft.updated)) {
+          toUpdate.push({ id: match.id, row });
+        } else skipped++;
+      }
+      for (const item of toUpdate) {
+        const { id, ...values } = item.row;
+        const { error: updateError } = await supabase.from("lykn_schedule_entries").update(values).eq("id", item.id);
+        if (updateError) throw updateError;
+      }
+      if (toInsert.length) {
+        const { error: insertError } = await supabase.from("lykn_schedule_entries").insert(toInsert);
+        if (insertError) throw insertError;
+      }
+      if (!toInsert.length && !toUpdate.length) {
         setNotice("These entries already appear to be published. No duplicates were added.");
         return;
       }
-      const { error: insertError } = await supabase.from("lykn_schedule_entries").insert(uniqueRows);
-      if (insertError) throw insertError;
-      setNotice("Published " + uniqueRows.length + " schedule entries." + (rows.length - uniqueRows.length ? " Skipped " + (rows.length - uniqueRows.length) + " likely duplicate(s)." : ""));
+      setNotice("Published " + toInsert.length + " new entr" + (toInsert.length === 1 ? "y" : "ies") + " and updated " + toUpdate.length + " existing entr" + (toUpdate.length === 1 ? "y" : "ies") + "." + (skipped ? " Skipped " + skipped + " unchanged duplicate(s)." : ""));
       setDrafts([]);
       setRaw("");
     } catch (caught) {
