@@ -14,6 +14,7 @@ import "./pages/fun-zone-expansion.css";
 import "./pages/profile-achievements.css";
 import { useAuth, useStaffRole } from "./lib/auth";
 import AdminHQPage from "./pages/AdminHQPage";
+import SpaceSupportDeskPage from "./pages/SpaceSupportDeskPage";
 import { ProfileMediaImage, useProfileMediaUrl } from "./lib/profile-media";
 import { BookmarksPage, NotificationsPage, SettingsPage } from "./pages/MemberToolsPage";
 import MembersPage from "./pages/MembersPage";
@@ -38,6 +39,7 @@ const mainNav: NavItem[] = [
   { label: "Fun Zone", path: "/fun-zone", icon: Gamepad2, description: "Games, challenges and fandom tools" },
   { label: "Music Library", path: "/music-library", icon: Headphones, description: "Listen, discover and vote in weekly charts" },
   { label: "LYKYOU Magazine", path: "/magazine", icon: BookOpen, description: "Read the community digital magazine" },
+  { label: "Support Desk", path: "/support", icon: CircleHelp, description: "Report bugs and share ideas" },
 ];
 const members = [
   { name: "WILLIAM", role: "Vocal · Performer", tone: "lavender", initials: "W" },
@@ -110,6 +112,7 @@ function SpacePages() {
       [/^(friends|my friends|members directory|discover)$/, "/discover"], [/^(magazine|lykyou magazine)$/, "/magazine"],
       [/^(music library|playlists)$/, "/music-library"], [/^(bias|bias corner)$/, "/bias-corner"],
       [/^(updates|news|announcements)$/, "/updates"], [/^(profile|my profile|account)$/, user ? "/profile" : "/login"],
+      [/^(support|support desk|report a bug|bug report|feedback)$/, "/support"],
       [/^(settings|preferences|theme|themes)$/, "/my-space?tab=themes"]
     ];
     const match = commands.find(([pattern]) => pattern.test(key));
@@ -425,6 +428,7 @@ function SpacePages() {
         {location.pathname === "/profile" && <ProfilePage/>}
         {location.pathname === "/messages" && <MessagesPage/>}
         {location.pathname === "/admin" && <AdminHQPage/>}
+        {location.pathname === "/support" && <SpaceSupportDeskPage/>}
         {location.pathname === "/members" && <MembersPage/>}
         {location.pathname.startsWith("/members/") && <PublicMemberProfilePage username={decodeURIComponent(location.pathname.slice("/members/".length))}/>}
         {location.pathname === "/groups" && <GroupsPage/>}
@@ -433,7 +437,7 @@ function SpacePages() {
         {location.pathname === "/bookmarks" && <BookmarksPage/>}
         {location.pathname === "/settings" && <SettingsPage/>}
         {location.pathname === "/terms" && <TermsPage/>}
-        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/my-space", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/terms", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine", "/lykn-archive", "/updates", "/fandom-lab"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && !location.pathname.startsWith("/hashtag/") && <PlaceholderPage title={current.label} go={go}/>}
+        {!mainNav.some((item) => item.path === location.pathname) && !["/profile", "/messages", "/admin", "/members", "/groups", "/my-space", "/notifications", "/bookmarks", "/settings", "/groups", "/notifications", "/bookmarks", "/settings", "/terms", "/bias-corner", "/fan-project-wall", "/events-countdowns", "/discover", "/magazine", "/lykn-archive", "/updates", "/fandom-lab", "/support"].includes(location.pathname) && !location.pathname.startsWith("/members/") && !location.pathname.startsWith("/groups/") && !location.pathname.startsWith("/hashtag/") && <PlaceholderPage title={current.label} go={go}/>}
       </main>
       <footer className="site-footer"><span>LYKYOU SPACE <b>✦</b> YOUR PEOPLE. YOUR SPACE. YOUR LYKN UNIVERSE.</span><span>Made by LYKN India Fanclub · Independent fan community · Not affiliated with LYKN or GMMTV</span><NavLink to="/terms">Terms &amp; Disclaimer</NavLink></footer>
     </div>
