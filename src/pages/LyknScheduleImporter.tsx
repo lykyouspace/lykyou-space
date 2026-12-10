@@ -151,8 +151,7 @@ export default function LyknScheduleImporter() {
         } else skipped++;
       }
       for (const item of toUpdate) {
-        const { id, ...values } = item.row;
-        const { error: updateError } = await supabase.from("lykn_schedule_entries").update(values).eq("id", item.id);
+        const { error: updateError } = await supabase.from("lykn_schedule_entries").update(item.row).eq("id", item.id);
         if (updateError) throw updateError;
       }
       if (toInsert.length) {
