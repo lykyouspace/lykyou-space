@@ -5,6 +5,8 @@ import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import { getProfileMediaPath } from "../lib/profile-media";
 import CollectiblePhotoReviewPanel from "./CollectiblePhotoReviewPanel";
+import LyknScheduleImporter from "./LyknScheduleImporter";
+
 
 type StaffRow = { user_id: string; role: string; active: boolean; username?: string; display_name?: string };
 
@@ -334,6 +336,7 @@ export default function AdminHQPage() {
         <div className="admin-section-heading"><div><h3>Profile image protection</h3><p>Move existing member profile pictures and covers from the public media bucket into private storage. The site will use temporary viewing links for protected images.</p></div><ShieldCheck size={19}/></div>
         <button className="button-primary" onClick={() => void protectExistingProfileMedia()} disabled={busy}>{busy ? "Protecting profile images…" : "Protect existing profile images"}</button>
       </div>}
+      {isAdmin && <LyknScheduleImporter />}
       {isModerator && <CollectiblePhotoReviewPanel />}
       <div className="admin-hq-stats">
         <div><Users size={18}/><strong>{staff.length || "—"}</strong><span>Active staff roles</span></div>
