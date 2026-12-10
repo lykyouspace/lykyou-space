@@ -33,7 +33,7 @@ function parseSchedule(raw: string): ScheduleDraft[] {
     if (day < 1 || day > 31) continue;
     const dayEnd = head[2] ? Number(head[2]) : undefined;
     const timeText = head[3] || "";
-    const hasTimeToken = /TBA|\\b\\d{1,2}(?:[.:]\\d{2})?\\s*(?:A\\.?M\\.?|P\\.?M\\.?)/i.test(timeText);
+    const hasTimeToken = /TBA|\b\d{1,2}(?:[.:]\d{2})?\s*(?:A\.?M\.?|P\.?M\.?)/i.test(timeText);
     const body = lines.slice(1).join(" | ");
     const pieces = [hasTimeToken ? timeText : "", hasTimeToken ? body : [timeText, body].filter(Boolean).join(" | ")].filter(Boolean).join(" | ").split("|").map((part) => part.trim()).filter(Boolean);
     const artistPart = pieces.find((part) => /^artist\s*:/i.test(part)) || "";
