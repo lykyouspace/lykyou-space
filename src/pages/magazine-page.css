@@ -81,3 +81,11 @@
 .magazine-badge-note{display:flex;align-items:center;gap:7px;margin:13px 0 0;color:#aee9ce;font-size:10px}
 .magazine-reading-card,.magazine-badges-card{margin-top:16px}
 @media(max-width:760px){.magazine-community{padding:15px;margin-top:22px}.magazine-community-grid{grid-template-columns:1fr}.magazine-community-card{padding:14px}.magazine-party-item{grid-template-columns:54px minmax(0,1fr)}.magazine-party-actions{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.magazine-party-actions button,.magazine-party-actions a{white-space:normal}.magazine-badge-display{grid-template-columns:1fr}.magazine-party-form,.magazine-badge-form{grid-template-columns:1fr}.magazine-party-form>textarea,.magazine-party-form>button,.magazine-badge-form>input,.magazine-badge-form>button{grid-column:auto}}
+
+
+.magazine-prompt-entry-list{display:grid;gap:8px;margin:12px 0}
+.magazine-prompt-entry-list article{padding:10px 11px;border:1px solid #c4b5fd22;border-radius:9px;background:#ffffff06}
+.magazine-prompt-entry-list strong{display:block;color:#eee8ff;font-size:11px}
+.magazine-prompt-entry-list p{margin:5px 0;color:#bdb8d0;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.magazine-prompt-entry-list a{color:#a7e4ff;font-size:10px;text-decoration:none}
+.magazine-prompt-entry-list a:hover{text-decoration:underline}
