@@ -4,6 +4,7 @@ import { ArrowDownToLine, BookOpen, CalendarDays, ExternalLink, FileText, Globe,
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import "./magazine-page.css";
+import MagazineCommunityFeatures from "./MagazineCommunityFeatures";
 
 type Issue = {
   id: string;
@@ -250,6 +251,8 @@ export default function MagazinePage() {
         </div>
         : <div className="magazine-grid">{visibleIssues.map(issue => card(issue))}</div>}
     </section>
+
+    <MagazineCommunityFeatures />
 
     <section className="magazine-footer-note"><Sparkles size={17}/><p>Made for LYKYOUs everywhere · An independent digital publication by the LYKYOU community.</p></section>
 
