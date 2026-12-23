@@ -238,7 +238,7 @@ export default function MagazinePage() {
     </section>}
 
     <section className="magazine-library">
-      <div className="magazine-section-heading"><div><span className="magazine-eyebrow">THE COLLECTION</span><h2>Magazine library</h2><p>Browse every published edition and revisit earlier issues.</p></div><label className="magazine-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search issues…" aria-label="Search magazine issues"/></label></div>
+      <div className="magazine-section-heading"><div><span className="magazine-eyebrow">THE COLLECTION</span><h2>Magazine Shelf</h2><p>Browse every published edition and revisit earlier issues.</p></div><label className="magazine-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search issues…" aria-label="Search magazine issues"/></label></div>
       {loading ? <div className="magazine-empty"><Sparkles size={23}/><strong>Opening the magazine library…</strong></div>
         : visibleIssues.length === 0 ? <div className="magazine-coming-soon">
           <div className="magazine-coming-soon-art"><span>✦</span><strong>LYKYOU</strong><b>MAGAZINE</b><small>ISSUE 001 · IN THE MAKING</small></div>
