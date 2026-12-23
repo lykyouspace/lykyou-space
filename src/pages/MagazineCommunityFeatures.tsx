@@ -1,18 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { BookOpen, CalendarDays, Check, Clock3, Crown, MessageSquareText, Plus, Sparkles, Vote, Users, X } from "lucide-react";
+import { BookOpen, Check, Crown, MessageSquareText, Plus, Sparkles, Vote, X } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 
 type Prompt = { id: string; month_start: string; title: string; description: string; prompt_text: string; status: string };
 type Poll = { id: string; title: string; description: string; options: string[]; closes_at: string | null; status: string };
-type Party = { id: string; issue_id: string | null; title: string; description: string; starts_at: string; timezone: string; meeting_url: string | null; status: string };
-type Issue = { id: string; issue_number: string; title: string };
 type Member = { id: string; username: string; display_name: string };
 
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10); };
-const localDateTime = () => { const d = new Date(Date.now() + 7 * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-const fmtDate = (value: string, timezone = "Asia/Kolkata") => new Intl.DateTimeFormat("en-IN", { dateStyle: "full", timeStyle: "short", timeZone: timezone }).format(new Date(value));
 
 export default function MagazineCommunityFeatures() {
   const { user } = useAuth();
@@ -21,15 +17,11 @@ export default function MagazineCommunityFeatures() {
   const [entries, setEntries] = useState<any[]>([]);
   const [polls, setPolls] = useState<Poll[]>([]);
   const [votes, setVotes] = useState<any[]>([]);
-  const [parties, setParties] = useState<Party[]>([]);
-  const [rsvps, setRsvps] = useState<any[]>([]);
-  const [issues, setIssues] = useState<Issue[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [promptForm, setPromptForm] = useState({ month_start: monthStart(), title: "", description: "", prompt_text: "" });
   const [pollForm, setPollForm] = useState({ title: "", description: "", options: "", closes_at: "" });
-  const [partyForm, setPartyForm] = useState({ issue_id: "", title: "", description: "", starts_at: localDateTime(), timezone: "Asia/Kolkata", meeting_url: "" });
   const [entryDrafts, setEntryDrafts] = useState<Record<string, { title: string; response: string; external_url: string }>>({});
   const [badgeForm, setBadgeForm] = useState({ user_id: "", badge_id: "magazine_contributor", award_note: "" });
   const [busy, setBusy] = useState("");
@@ -37,21 +29,17 @@ export default function MagazineCommunityFeatures() {
   const load = useCallback(async () => {
     if (!supabase || !user) { setLoading(false); return; }
     setLoading(true);
-    const [p, e, q, v, rp, rr, is, ms] = await Promise.all([
+    const [p, e, q, v, ms] = await Promise.all([
       supabase.from("magazine_theme_prompts").select("id,month_start,title,description,prompt_text,status").order("month_start", { ascending: false }),
       supabase.from("magazine_prompt_entries").select("id,prompt_id,user_id,title,response,external_url,created_at").order("created_at", { ascending: false }),
       supabase.from("magazine_reader_polls").select("id,title,description,options,closes_at,status").order("created_at", { ascending: false }),
       supabase.from("magazine_reader_votes").select("poll_id,user_id,option_index"),
-      supabase.from("magazine_reading_parties").select("id,issue_id,title,description,starts_at,timezone,meeting_url,status").order("starts_at", { ascending: true }),
-      supabase.from("magazine_reading_party_rsvps").select("party_id,user_id,response"),
-      supabase.from("magazine_issues").select("id,issue_number,title").in("status", ["published","archived"]).order("published_at", { ascending: false }),
       isAdmin ? supabase.from("profiles").select("id,username,display_name").order("display_name") : Promise.resolve({ data: [], error: null } as any),
     ]);
-    const errors = [p.error,e.error,q.error,v.error,rp.error,rr.error,is.error,ms.error].filter(Boolean);
+    const errors = [p.error,e.error,q.error,v.error,ms.error].filter(Boolean);
     if (errors.length) setNotice("Some magazine community sections could not load. " + (errors[0] as any).message);
     setPrompts((p.data ?? []) as Prompt[]); setEntries(e.data ?? []); setPolls((q.data ?? []) as Poll[]);
-    setVotes(v.data ?? []); setParties((rp.data ?? []) as Party[]); setRsvps(rr.data ?? []);
-    setIssues((is.data ?? []) as Issue[]); setMembers((ms.data ?? []) as Member[]);
+    setVotes(v.data ?? []); setMembers((ms.data ?? []) as Member[]);
     setLoading(false);
   }, [user, isAdmin]);
 
@@ -59,7 +47,6 @@ export default function MagazineCommunityFeatures() {
 
   const activePrompts = prompts.filter(p => p.status === "published");
   const activePolls = polls.filter(p => p.status === "open" || (isAdmin && p.status === "draft"));
-  const upcomingParties = parties.filter(p => p.status === "planned");
 
   async function createPrompt(event: FormEvent) {
     event.preventDefault(); if (!supabase || !user || !isAdmin) return;
@@ -92,20 +79,6 @@ export default function MagazineCommunityFeatures() {
     setNotice(error ? error.message : "Your vote has been recorded. You can change it while voting is open.");
     setBusy(""); if (!error) await load();
   }
-  async function createParty(event: React.FormEvent) {
-    event.preventDefault(); if (!supabase || !user || !isAdmin) return;
-    setBusy("party");
-    const { error } = await supabase.from("magazine_reading_parties").insert({ issue_id: partyForm.issue_id || null, title: partyForm.title.trim(), description: partyForm.description.trim(), starts_at: new Date(partyForm.starts_at).toISOString(), timezone: partyForm.timezone, meeting_url: partyForm.meeting_url.trim() || null, created_by: user.id, status: "planned" });
-    setNotice(error ? error.message : "Reading party scheduled.");
-    setBusy(""); if (!error) { setPartyForm({ issue_id: "", title: "", description: "", starts_at: localDateTime(), timezone: "Asia/Kolkata", meeting_url: "" }); await load(); }
-  }
-  async function rsvp(partyId: string, response: "going" | "interested") {
-    if (!supabase || !user) return;
-    setBusy("rsvp-" + partyId);
-    const { error } = await supabase.from("magazine_reading_party_rsvps").upsert({ party_id: partyId, user_id: user.id, response }, { onConflict: "party_id,user_id" });
-    setNotice(error ? error.message : response === "going" ? "You're on the reading party list." : "You're marked as interested.");
-    setBusy(""); if (!error) await load();
-  }
   async function awardBadge(event: React.FormEvent) {
     event.preventDefault(); if (!supabase || !user || !isAdmin || !badgeForm.user_id) return;
     setBusy("badge");
@@ -115,7 +88,7 @@ export default function MagazineCommunityFeatures() {
     setBusy(""); if (!result.error && !existing?.length) setBadgeForm({ ...badgeForm, award_note: "" });
   }
 
-  if (!user) return <section className="magazine-community"><div className="magazine-community-heading"><Sparkles/><div><h2>More from the Magazine</h2><p>Sign in to join monthly prompts, reader votes and reading parties.</p></div></div></section>;
+  if (!user) return <section className="magazine-community"><div className="magazine-community-heading"><Sparkles/><div><h2>More from the Magazine</h2><p>Sign in to join monthly prompts and reader votes.</p></div></div></section>;
   return <section className="magazine-community">
     <div className="magazine-community-heading"><div><span className="magazine-eyebrow">BE PART OF THE EDITION</span><h2>The Magazine Community</h2><p>Don't just read along — help shape each issue and celebrate the people who make it.</p></div><BookOpen size={30}/></div>
     {notice && <div className="magazine-community-notice" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss"><X size={14}/></button></div>}
@@ -152,14 +125,9 @@ export default function MagazineCommunityFeatures() {
           {isAdmin && <details className="magazine-admin-details"><summary><Plus size={15}/> Create a reader vote</summary><form onSubmit={createPoll} className="magazine-inline-form"><input required value={pollForm.title} onChange={e => setPollForm({ ...pollForm, title: e.target.value })} placeholder="Poll question"/><textarea value={pollForm.description} onChange={e => setPollForm({ ...pollForm, description: e.target.value })} rows={2} placeholder="What are readers voting on?"/><textarea required rows={4} value={pollForm.options} onChange={e => setPollForm({ ...pollForm, options: e.target.value })} placeholder={"Option 1\nOption 2\nOption 3 (optional)"} /><label>Voting closes<input type="datetime-local" value={pollForm.closes_at} onChange={e => setPollForm({ ...pollForm, closes_at: e.target.value })}/></label><button className="magazine-community-button" disabled={busy === "poll"}>Open reader vote</button></form></details>}
         </section>
       </div>
-      <section className="magazine-community-card magazine-reading-card">
-        <div className="magazine-community-card-title"><div><span className="magazine-eyebrow">READ TOGETHER</span><h3>Launch reading parties</h3><p>Join a live online gathering when a new issue drops. The host can add an external meeting link; no video files are stored in Space.</p></div><Users/></div>
-        {upcomingParties.length ? <div className="magazine-party-list">{upcomingParties.map(party => { const my = rsvps.find(r => r.party_id === party.id && r.user_id === user.id); const count = rsvps.filter(r => r.party_id === party.id && r.response === "going").length; const issue = issues.find(i => i.id === party.issue_id); return <article className="magazine-party-item" key={party.id}><div className="magazine-party-date"><CalendarDays/><strong>{new Date(party.starts_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: party.timezone })}</strong></div><div className="magazine-party-copy"><h4>{party.title}</h4><p>{party.description}</p><small><Clock3 size={13}/>{fmtDate(party.starts_at, party.timezone)} · {party.timezone}{issue ? " · " + issue.issue_number + " — " + issue.title : ""}</small><small><Users size={13}/>{count} going</small></div><div className="magazine-party-actions"><button className={my?.response === "going" ? "chosen" : ""} onClick={() => void rsvp(party.id, "going")}>I'm going</button><button className={my?.response === "interested" ? "chosen" : ""} onClick={() => void rsvp(party.id, "interested")}>Interested</button>{party.meeting_url && <a href={party.meeting_url} target="_blank" rel="noreferrer">Meeting link ↗</a>}</div><MagazineComments targetType="reading_party" targetId={party.id} isAdmin={isAdmin}/></article>; })}</div> : <div className="magazine-community-empty">No reading party scheduled yet. Watch this space for the next issue launch gathering.</div>}
-        {isAdmin && <details className="magazine-admin-details"><summary><Plus size={15}/> Schedule a reading party</summary><form onSubmit={createParty} className="magazine-inline-form magazine-party-form"><input required value={partyForm.title} onChange={e => setPartyForm({ ...partyForm, title: e.target.value })} placeholder="Reading party title"/><textarea rows={2} value={partyForm.description} onChange={e => setPartyForm({ ...partyForm, description: e.target.value })} placeholder="Details, what to bring, how it works…"/><label>Magazine issue<select value={partyForm.issue_id} onChange={e => setPartyForm({ ...partyForm, issue_id: e.target.value })}><option value="">General magazine hangout</option>{issues.map(i => <option key={i.id} value={i.id}>{i.issue_number} — {i.title}</option>)}</select></label><label>Date and time<input required type="datetime-local" value={partyForm.starts_at} onChange={e => setPartyForm({ ...partyForm, starts_at: e.target.value })}/></label><label>Timezone<input required value={partyForm.timezone} onChange={e => setPartyForm({ ...partyForm, timezone: e.target.value })} placeholder="Asia/Kolkata"/></label><label>External meeting URL<input type="url" value={partyForm.meeting_url} onChange={e => setPartyForm({ ...partyForm, meeting_url: e.target.value })} placeholder="Optional Google Meet / Zoom link"/></label><button className="magazine-community-button" disabled={busy === "party"}>Schedule party</button></form></details>}
-      </section>
       <section className="magazine-community-card magazine-badges-card">
         <div className="magazine-community-card-title"><div><span className="magazine-eyebrow">A LITTLE RECOGNITION</span><h3>Contributor badges</h3><p>Celebrate the LYKYOUs who help make each edition possible.</p></div><Crown/></div>
-        <div className="magazine-badge-display"><span><BookOpen/> <b>Magazine Contributor</b><small>For contributing to an issue or editorial feature.</small></span><span><Crown/> <b>Featured Contributor</b><small>For an outstanding featured contribution.</small></span><span><MessageSquareText/> <b>Magazine Reader</b><small>For joining reading activities and launch parties.</small></span></div>
+        <div className="magazine-badge-display"><span><BookOpen/> <b>Magazine Contributor</b><small>For contributing to an issue or editorial feature.</small></span><span><Crown/> <b>Featured Contributor</b><small>For an outstanding featured contribution.</small></span><span><MessageSquareText/> <b>Magazine Reader</b><small>For taking part in magazine polls and community activities.</small></span></div>
         {isAdmin && <details className="magazine-admin-details"><summary><Plus size={15}/> Award a contributor badge</summary><form onSubmit={awardBadge} className="magazine-inline-form magazine-badge-form"><label>Member<select required value={badgeForm.user_id} onChange={e => setBadgeForm({ ...badgeForm, user_id: e.target.value })}><option value="">Choose a member</option>{members.map(m => <option key={m.id} value={m.id}>{m.display_name} (@{m.username})</option>)}</select></label><label>Badge<select value={badgeForm.badge_id} onChange={e => setBadgeForm({ ...badgeForm, badge_id: e.target.value })}><option value="magazine_contributor">Magazine Contributor</option><option value="magazine_featured_contributor">Featured Contributor</option><option value="magazine_reader">Magazine Reader</option></select></label><input value={badgeForm.award_note} onChange={e => setBadgeForm({ ...badgeForm, award_note: e.target.value })} placeholder="Optional award note"/><button className="magazine-community-button" disabled={busy === "badge"}>Award badge</button></form></details>}
         <p className="magazine-badge-note"><Check size={14}/> Badges are added to the member's existing LYKYOU Space profile recognition.</p>
       </section>
@@ -168,7 +136,7 @@ export default function MagazineCommunityFeatures() {
 }
 
 
-export function MagazineComments({ targetType, targetId, isAdmin = false }: { targetType: "issue" | "prompt_entry" | "reading_party"; targetId: string; isAdmin?: boolean }) {
+export function MagazineComments({ targetType, targetId, isAdmin = false }: { targetType: "issue" | "prompt_entry"; targetId: string; isAdmin?: boolean }) {
   const { user } = useAuth();
   const [comments, setComments] = useState<any[]>([]);
   const [profiles, setProfiles] = useState<Record<string, any>>({});
