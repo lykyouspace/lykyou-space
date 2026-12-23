@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { BookOpen, CalendarDays, Check, Clock3, Crown, MessageSquareText, Plus, Sparkles, Vote, Users, X } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
@@ -57,12 +58,11 @@ export default function MagazineCommunityFeatures() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const profileNames = useMemo(() => new Map(members.map(m => [m.id, m.display_name || m.username])), [members]);
   const activePrompts = prompts.filter(p => p.status === "published");
   const activePolls = polls.filter(p => p.status === "open" || (isAdmin && p.status === "draft"));
   const upcomingParties = parties.filter(p => p.status === "planned");
 
-  async function createPrompt(event: React.FormEvent) {
+  async function createPrompt(event: FormEvent) {
     event.preventDefault(); if (!supabase || !user || !isAdmin) return;
     setBusy("prompt");
     const { error } = await supabase.from("magazine_theme_prompts").upsert({ ...promptForm, status: "published", created_by: user.id }, { onConflict: "month_start" });
