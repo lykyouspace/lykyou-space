@@ -4,7 +4,7 @@ import { ArrowDownToLine, BookOpen, CalendarDays, ExternalLink, FileText, Globe,
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
 import "./magazine-page.css";
-import MagazineCommunityFeatures from "./MagazineCommunityFeatures";
+import MagazineCommunityFeatures, { MagazineComments } from "./MagazineCommunityFeatures";
 
 type Issue = {
   id: string;
@@ -190,6 +190,7 @@ export default function MagazinePage() {
           {isAdmin && issue.status === "published" && <button className="magazine-edit-button" onClick={() => void archiveIssue(issue)}>Archive</button>}
         </div>
       </div>
+      <MagazineComments targetType="issue" targetId={issue.id} isAdmin={isAdmin}/>
     </article>
   );
 
