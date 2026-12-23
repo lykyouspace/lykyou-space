@@ -89,3 +89,28 @@
 .magazine-prompt-entry-list p{margin:5px 0;color:#bdb8d0;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .magazine-prompt-entry-list a{color:#a7e4ff;font-size:10px;text-decoration:none}
 .magazine-prompt-entry-list a:hover{text-decoration:underline}
+
+
+/* Threaded discussions for issues, monthly contributions and reading parties */
+.magazine-comments{margin-top:12px;padding-top:10px;border-top:1px solid #c4b5fd25}
+.magazine-comments-toggle{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #c4b5fd38;border-radius:9px;background:#a78bfa12;color:#dcd2ff;font-size:11px;font-weight:700;cursor:pointer}
+.magazine-comments-toggle span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#a78bfa30;color:#fff;font-size:10px}
+.magazine-comments-body{display:grid;gap:10px;margin-top:12px}
+.magazine-comments-empty,.magazine-comments-signin{color:#aaa5c0;font-size:11px}
+.magazine-comment{padding:11px;border:1px solid #c4b5fd25;border-radius:10px;background:#080e1b77}
+.magazine-comment-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.magazine-comment-meta b{color:#e9e2ff;font-size:11px}
+.magazine-comment-meta time,.magazine-comment-meta small{color:#918ba8;font-size:9px}
+.magazine-comment>p{margin:8px 0;color:#d0cadf;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.magazine-comment-actions{display:flex;gap:12px}
+.magazine-comment-actions button{padding:2px 0;border:0;background:none;color:#bdaaff;font-size:10px;cursor:pointer}
+.magazine-comment-actions button:last-child{color:#f5a7b2}
+.magazine-comment-reply{margin:9px 0 0 16px;border-left:2px solid #8b75c8;background:#ffffff05}
+.magazine-comment-compose,.magazine-comment-reply-form,.magazine-comment-editor{display:grid;gap:7px}
+.magazine-comment-compose textarea,.magazine-comment-reply-form textarea,.magazine-comment-editor textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #c4b5fd38;border-radius:9px;background:#080e1b;color:#f4efff;font:inherit;font-size:11px;line-height:1.5;resize:vertical}
+.magazine-comment-compose button,.magazine-comment-reply-form button,.magazine-comment-editor button{justify-self:start;padding:8px 12px;border:1px solid #bca7ff55;border-radius:8px;background:linear-gradient(110deg,#8054dc,#4d83aa);color:#fff;font-size:10px;font-weight:750;cursor:pointer}
+.magazine-comment-editor{grid-template-columns:1fr auto auto;margin-top:8px}
+.magazine-comment-editor textarea{grid-column:1/-1}
+.magazine-comment-editor button+button{background:#ffffff10;border-color:#ffffff30}
+.magazine-comments-error{color:#ffb5bf;font-size:10px}
+@media(max-width:640px){.magazine-comment-reply{margin-left:8px}.magazine-comment-editor{grid-template-columns:1fr 1fr}.magazine-comment-editor button{justify-self:stretch}}
