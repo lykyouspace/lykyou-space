@@ -166,3 +166,71 @@ export default function MagazineCommunityFeatures() {
     </>}
   </section>;
 }
+
+
+export function MagazineComments({ targetType, targetId, isAdmin = false }: { targetType: "issue" | "prompt_entry" | "reading_party"; targetId: string; isAdmin?: boolean }) {
+  const { user } = useAuth();
+  const [comments, setComments] = useState<any[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, any>>({});
+  const [draft, setDraft] = useState("");
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const loadComments = useCallback(async () => {
+    if (!supabase) return;
+    const { data, error: loadError } = await supabase.from("magazine_comments").select("id,target_type,target_id,user_id,parent_comment_id,body,created_at,updated_at").eq("target_type", targetType).eq("target_id", targetId).order("created_at", { ascending: true });
+    if (loadError) { setError(loadError.message); return; }
+    const rows = data ?? []; setComments(rows);
+    const ids = [...new Set(rows.map(row => row.user_id))];
+    if (ids.length) {
+      const { data: people } = await supabase.from("profiles").select("id,username,display_name").in("id", ids);
+      setProfiles(Object.fromEntries((people ?? []).map(person => [person.id, person])));
+    }
+  }, [targetType, targetId]);
+  useEffect(() => { void loadComments(); }, [loadComments]);
+  async function save(body: string, parentId: string | null = null) {
+    if (!supabase || !user || !body.trim()) return;
+    setBusy(true); setError("");
+    const { error: saveError } = await supabase.from("magazine_comments").insert({ target_type: targetType, target_id: targetId, user_id: user.id, parent_comment_id: parentId, body: body.trim() });
+    if (saveError) setError(saveError.message); else { setDraft(""); setReplyDraft(""); setReplyTo(null); await loadComments(); }
+    setBusy(false);
+  }
+  async function updateComment(id: string) {
+    if (!supabase || !editDraft.trim()) return;
+    setBusy(true);
+    const { error: updateError } = await supabase.from("magazine_comments").update({ body: editDraft.trim(), updated_at: new Date().toISOString() }).eq("id", id);
+    if (updateError) setError(updateError.message); else { setEditingId(null); setEditDraft(""); await loadComments(); }
+    setBusy(false);
+  }
+  async function removeComment(id: string) {
+    if (!supabase || !window.confirm("Delete this comment?")) return;
+    const { error: deleteError } = await supabase.from("magazine_comments").delete().eq("id", id);
+    if (deleteError) setError(deleteError.message); else await loadComments();
+  }
+  const roots = comments.filter(comment => !comment.parent_comment_id);
+  const replies = (id: string) => comments.filter(comment => comment.parent_comment_id === id);
+  const commentNode = (comment: any, isReply = false) => {
+    const person = profiles[comment.user_id];
+    const own = user?.id === comment.user_id;
+    return <article className={isReply ? "magazine-comment magazine-comment-reply" : "magazine-comment"} key={comment.id}>
+      <div className="magazine-comment-meta"><b>{person?.display_name || person?.username || "LYKYOU"}</b><time>{new Date(comment.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</time>{comment.updated_at !== comment.created_at && <small>edited</small>}</div>
+      {editingId === comment.id ? <div className="magazine-comment-editor"><textarea rows={3} value={editDraft} onChange={e => setEditDraft(e.target.value)}/><button disabled={busy} onClick={() => void updateComment(comment.id)}>Save</button><button onClick={() => setEditingId(null)}>Cancel</button></div> : <p>{comment.body}</p>}
+      <div className="magazine-comment-actions">{!isReply && <button onClick={() => { setReplyTo(replyTo === comment.id ? null : comment.id); setReplyDraft(""); }}>Reply</button>}{own && <button onClick={() => { setEditingId(comment.id); setEditDraft(comment.body); }}>Edit</button>}{(own || isAdmin) && <button onClick={() => void removeComment(comment.id)}>Delete</button>}</div>
+      {!isReply && replies(comment.id).map(reply => commentNode(reply, true))}
+      {!isReply && replyTo === comment.id && <div className="magazine-comment-reply-form"><textarea rows={2} maxLength={2000} value={replyDraft} onChange={e => setReplyDraft(e.target.value)} placeholder="Write a reply…"/><button disabled={busy || !replyDraft.trim()} onClick={() => void save(replyDraft, comment.id)}>Post reply</button></div>}
+    </article>;
+  };
+  if (!user) return <div className="magazine-comments-signin">Sign in to join the discussion.</div>;
+  return <section className="magazine-comments">
+    <button className="magazine-comments-toggle" onClick={() => setExpanded(!expanded)}><MessageSquareText size={14}/>{expanded ? "Hide discussion" : "Comments"} <span>{comments.length}</span></button>
+    {expanded && <div className="magazine-comments-body">
+      {error && <p className="magazine-comments-error">{error}</p>}
+      {roots.length ? roots.map(comment => commentNode(comment)) : <p className="magazine-comments-empty">No comments yet. Start the conversation.</p>}
+      <div className="magazine-comment-compose"><textarea rows={2} maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} placeholder="Add to the discussion…"/><button disabled={busy || !draft.trim()} onClick={() => void save(draft)}>Post comment</button></div>
+    </div>}
+  </section>;
+}
