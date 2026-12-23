@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import { BookOpen, CalendarDays, Check, Clock3, Crown, MessageSquareText, Plus, Sparkles, Vote, Users, X } from "lucide-react";
 import { useAuth, useStaffRole } from "../lib/auth";
 import { supabase } from "../lib/supabase";
-import "./magazine-community.css";
 
 type Prompt = { id: string; month_start: string; title: string; description: string; prompt_text: string; status: string };
 type Poll = { id: string; title: string; description: string; options: string[]; closes_at: string | null; status: string };
